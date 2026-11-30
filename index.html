@@ -71,6 +71,11 @@
   .vol span { width: 64px; color: var(--bkhi); }
   .vol input { flex: 1; accent-color: var(--sky5); }
   .hint { font-size: 12px; color: var(--bkhi); margin-bottom: 4px; line-height: 1.4; }
+  /* Seletor do seu camarão: 4 cartões com o quadro parado (só visual) */
+  #charsel { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+  #charsel button { padding: 4px 2px 6px; border: 2px solid var(--bksh); background: var(--ink); color: var(--cream); font-size: 11px; font-weight: 800; line-height: 1.15; }
+  #charsel button.sel { border-color: var(--sky5); background: var(--sky3); }
+  #charsel canvas { display: block; width: 100%; aspect-ratio: 1; image-rendering: pixelated; image-rendering: crisp-edges; margin-bottom: 2px; }
   #cpulist { display: none; }
   #cpulist.show { display: block; }
   #code { font-size: 56px; font-weight: 900; letter-spacing: .18em; color: var(--sky5); text-shadow: 3px 3px 0 var(--sky3); text-align: center; margin: 14px auto; min-height: 70px; user-select: text; -webkit-user-select: text; }
@@ -102,6 +107,9 @@
 <div id="menu" class="screen show">
   <h1>Camarão Boxeador</h1>
   <div class="ver">Protótipo web v0.2 - descartável, só para playtest</div>
+  <h3>Seu camarão</h3>
+  <div id="charsel" role="radiogroup" aria-label="Escolha o seu camarão"></div>
+  <div class="hint">Só muda o visual: regras, tempos e dano são iguais para todos.</div>
   <button class="mbtn main" id="goonline">Jogar com um amigo<span>Cada um no próprio celular, por código de sala</span></button>
   <button class="mbtn" id="gocpu">Contra o computador<span>Para treinar sozinho</span></button>
   <div id="cpulist"></div>
@@ -171,11 +179,19 @@ const CPUS = {
 
 // ---------- Assets ----------
 const ART = 'assets/arte/v0.1/', SND = 'assets/audio/v0.1/';
-// Sheets de camarão por id de personagem (dados, não código). Quando o Diretor de Arte entregar
-// assets/arte/v0.2/camarao_<id>_sheet.png + .json, basta incluir o id aqui. Id fora da lista ou que
-// falhe ao carregar usa o camarao_sheet da v0.1. (Lista explícita para não gerar 404 no console.)
-const CHAR_SHEETS_V02 = []; // ex.: ['padrao', 'rosinha', 'bigodao', 'pistola']
+// Sheets de camarão por id de personagem (dados, não código): assets/arte/v0.2/camarao_<id>_sheet.png + .json
+// do Diretor de Arte (v0.4, seção 9). Id fora da lista ou que falhe ao carregar usa o camarao_sheet da v0.1.
+// (Lista explícita para não gerar 404 no console.)
+const CHAR_SHEETS_V02 = ['padrao', 'rosinha', 'bigodao', 'pistola'];
 const CHAR_IDS = ['padrao', 'rosinha', 'bigodao', 'pistola'];
+// Nomes no seletor (Coral é provisório; o nome final é do Narrative Designer)
+const CHAR_NAMES = { padrao: 'Coral', rosinha: 'Rosinha', bigodao: 'Bigodão', pistola: 'Dona Pistola' };
+const validChar = id => CHAR_IDS.includes(id) ? id : 'padrao';
+// Escolha do seu camarão: só visual, salva no aparelho (chave própria, fora das configurações que o host impõe no online)
+const CHAR_KEY = 'camarao_v02_char';
+let MY_CHAR = 'padrao';
+try { MY_CHAR = validChar(localStorage.getItem(CHAR_KEY)); } catch (e) {}
+function setMyChar(id) { MY_CHAR = validChar(id); try { localStorage.setItem(CHAR_KEY, MY_CHAR); } catch (e) {} }
 const SHEET_FALLBACK = ART + 'camarao_sheet.json';
 const sheetPath = id => CHAR_SHEETS_V02.includes(id) ? `assets/arte/v0.2/camarao_${id}_sheet.json` : SHEET_FALLBACK;
 
@@ -188,7 +204,7 @@ if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches 
 let SAVED = Object.assign({}, S);
 function saveSettings() { SAVED = Object.assign({}, S); try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} }
 
-// ---------- Métricas (mesmas colunas da v0.1) ----------
+// ---------- Métricas (colunas da v0.1 + personagens no fim) ----------
 const LOG_KEY = 'camarao_v02_log';
 let LOG = [];
 try { LOG = JSON.parse(localStorage.getItem(LOG_KEY) || '[]'); } catch (e) { LOG = []; }
@@ -198,12 +214,17 @@ function logRow(r) {
   r.session_id = G.session ? G.session.id : '';
   r.mode = G.mode; r.cpu = G.cpu || ''; r.role = G.role; r.my_side = G.me === 0 ? 'p1' : 'p2'; r.room = G.room || '';
   r.table = S.table; r.same = S.same; r.timer_s = S.timer;
+  const ch = G.chars || [];
+  r.p1_char = ch[0] || ''; r.p2_char = ch[1] || ''; r.my_char = ch[G.me] || MY_CHAR;
+  r.p1_pal = SKIN[0] ? 'p' + (SKIN[0].pal + 1) : ''; r.p2_pal = SKIN[1] ? 'p' + (SKIN[1].pal + 1) : '';
   LOG.push(r);
   try { localStorage.setItem(LOG_KEY, JSON.stringify(LOG)); } catch (e) {}
 }
 const COLS = ['record_type', 'timestamp', 'session_id', 'fight_id', 'round', 'mode', 'cpu', 'role', 'my_side', 'room', 'table', 'same', 'timer_s',
   'p1_move', 'p2_move', 'p1_decision_ms', 'p2_decision_ms', 'p1_timeout', 'p2_timeout', 'result', 'dmg_p1', 'dmg_p2', 'p1_hp', 'p2_hp', 'sudden_death',
-  'net_wait_ms', 'rtt_ms', 'winner', 'fight_seconds', 'rounds', 'rematch_streak', 'fights', 'max_rematch_streak', 'session_seconds', 'end_reason', 'rating'];
+  'net_wait_ms', 'rtt_ms', 'winner', 'fight_seconds', 'rounds', 'rematch_streak', 'fights', 'max_rematch_streak', 'session_seconds', 'end_reason', 'rating',
+  // colunas novas (v0.2 com personagens) sempre no fim, para não quebrar leitores das antigas
+  'my_char', 'p1_char', 'p2_char', 'p1_pal', 'p2_pal'];
 function toCSV() {
   const esc = v => { if (v === undefined || v === null) return ''; const s = String(v); return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   return [COLS.join(',')].concat(LOG.map(r => COLS.map(c => esc(r[c])).join(','))).join('\n');
@@ -347,7 +368,7 @@ function sayAudio(t) {
 
 // ---------- Estado ----------
 // P[0] = jogador 1 (quem cria a sala, ou você contra o computador); P[1] = jogador 2. G.me = meu índice.
-const G = { mode: null, role: 'solo', me: 0, cpu: null, room: '', phase: 'menu', round: 0, sudden: false, session: null, fight: null, hist: [], revealed: false, P: [mkP(), mkP()] };
+const G = { mode: null, role: 'solo', me: 0, cpu: null, room: '', phase: 'menu', round: 0, sudden: false, session: null, fight: null, hist: [], revealed: false, chars: ['padrao', 'padrao'], P: [mkP(), mkP()] };
 function mkP() { return { name: '', hp: MAX_HP, choice: null, tDecide: null, ready: false }; }
 const opp = () => 1 - G.me;
 const F = [mkF(0), mkF(1)];
@@ -357,7 +378,7 @@ let fx = [], shake = { amp: 0, until: 0, dur: 1 }, freezeUntil = 0, lastFlashes 
 // ---------- Sessão e luta ----------
 function startSession(mode, cpu) {
   G.mode = mode; G.cpu = cpu || null;
-  if (mode === 'cpu') { G.role = 'solo'; G.me = 0; G.room = ''; }
+  if (mode === 'cpu') { G.role = 'solo'; G.me = 0; G.room = ''; G.chars = [MY_CHAR, validChar(cpu)]; }
   G.session = { id: uid(), start: now(), fights: 0, streak: 0, maxStreak: 0, rated: false };
   G.P[G.me].name = 'Você';
   G.P[opp()].name = mode === 'cpu' ? CPUS[cpu].name : 'Rival';
@@ -647,15 +668,17 @@ function setupConn(c) {
       send({ t: 'hb' });
       if (NET && now() - NET.lastMsg > 6000 && G.mode === 'online' && G.phase !== 'rating') connectionLost('O rival parou de responder (conexão perdida).');
     }, 1500);
-    if (NET.role === 'host') send({ t: 'hello', v: 2, settings: { table: S.table, same: S.same, timer: S.timer } });
+    if (NET.role === 'host') send({ t: 'hello', v: 2, char: MY_CHAR, settings: { table: S.table, same: S.same, timer: S.timer } });
   });
   c.on('data', onMsg);
   c.on('close', () => { if (G.mode === 'online' && G.phase !== 'rating') connectionLost('O rival desconectou.'); });
   c.on('error', () => { if (G.mode === 'online' && G.phase !== 'rating') connectionLost('Erro na conexão com o rival.'); });
 }
 function send(m) { try { if (NET && NET.conn && NET.conn.open) NET.conn.send(m); } catch (e) {} }
-function beginOnline() {
+function beginOnline(rivalChar) {
   G.role = NET.role; G.me = NET.role === 'host' ? 0 : 1; G.room = NET.code;
+  // P1 = quem criou a sala, P2 = quem entrou; cada lado manda o próprio camarão na entrada (hello/ready)
+  G.chars = [MY_CHAR, MY_CHAR]; G.chars[1 - G.me] = validChar(rivalChar);
   startSession('online');
 }
 function onMsg(m) {
@@ -666,12 +689,12 @@ function onMsg(m) {
     case 'full': netMsg('Essa sala já tem dois jogadores.', true); break;
     case 'hello':
       S = Object.assign({}, SAVED, m.settings);
-      send({ t: 'ready' });
+      send({ t: 'ready', char: MY_CHAR });
       play('ui/rival_joined');
-      beginOnline(); say('Conectado!'); break;
+      beginOnline(m.char); say('Conectado!'); break;
     case 'ready':
       play('ui/rival_joined');
-      beginOnline(); startFight(false); break;
+      beginOnline(m.char); startFight(false); break;
     case 'fight': if (G.role === 'guest') startFight(m.rematch, m.id); break;
     case 'rematch': if (G.role === 'host') { if (G.phase === 'result') startFight(true); else G.pendingRematch = true; } break;
     case 'round': if (G.role === 'guest' && m.n > G.round) startRound(m.n); break;
@@ -768,6 +791,18 @@ function recolor(img, from, to) {
   for (let i = 0; i < px.length; i += 4) { if (!px[i + 3]) continue; const m = map.get(px[i] + ',' + px[i + 1] + ',' + px[i + 2]); if (m) { px[i] = m[0]; px[i + 1] = m[1]; px[i + 2] = m[2]; } }
   x.putImageData(d, 0, 0); return c;
 }
+// Extensão real de cada quadro a partir do pivô (pixels opacos): front = até onde vai para a frente, back = para trás.
+// Usada para encostar a luva no rival sem atravessar o corpo, qualquer que seja o par de personagens.
+function measureFrames(img, frames, px) {
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height).data;
+  frames.forEach(q => {
+    let lo = q.w, hi = -1;
+    for (let yy = 0; yy < q.h; yy++) for (let xx = 0; xx < q.w; xx++) if (d[((q.y + yy) * c.width + q.x + xx) * 4 + 3]) { if (xx < lo) lo = xx; if (xx > hi) hi = xx; }
+    q.front = hi < 0 ? 0 : hi + 1 - px; q.back = hi < 0 ? 0 : px - lo;
+  });
+}
 function whiteOf(img) { // versão branca para o flash ao tomar golpe (8.4, item 6)
   const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
   const x = c.getContext('2d'); x.drawImage(img, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, c.width, c.height); return c;
@@ -781,6 +816,7 @@ function loadSheet(id) {
       const p2 = i2 || (j.paleta_p1 && j.paleta_p2 ? recolor(i1, j.paleta_p1, j.paleta_p2) : i1);
       const st = j.estados || {};
       const frames = j.quadros.map(q => ({ x: q.x, y: q.y, w: q.w || j.celula.w, h: q.h || j.celula.h, ms: q.duration_ms, anchors: q.anchors || {}, state: q.state }));
+      measureFrames(i1, frames, j.pivo.x);
       const seq = (name, alt) => { const s = st[name] || st[alt] || { quadros: [0] }; return { frames: s.quadros, fps: s.fps, loop: !!s.loop }; };
       return { id, src: p, cell: j.celula, pivot: { x: j.pivo.x, y: j.pivo.y }, frames,
         anim: { idle: seq('parado', 'idle'), fraco: seq('soco_fraco', 'fraco'), forte: seq('soco_forte', 'forte'), bloqueio: seq('bloqueio'), hit: seq('tomar_golpe', 'hit'), ko: seq('nocaute', 'ko') },
@@ -789,15 +825,15 @@ function loadSheet(id) {
   });
   return go(path).catch(e => { console.warn('sheet ' + id + ' indisponível, usando o da v0.1:', e.message); return path === SHEET_FALLBACK ? Promise.reject(e) : go(SHEET_FALLBACK); });
 }
-// Quem usa qual sheet: online = 'padrao' nos dois (P1 = quem criou a sala, P2 = convidado).
-// Contra o computador: você = 'padrao' P1; o rival usa o sheet do personagem dele (ou o padrão na paleta P2, se não houver sheet próprio).
+// Quem usa qual sheet: G.chars = [camarão do P1, camarão do P2].
+// Online: P1 = quem criou a sala, P2 = quem entrou. Contra o computador: P1 = você, P2 = o personagem do rival.
+// Cada um usa a paleta P1 do próprio corpo; se os dois forem o mesmo personagem, o P2 (quem entrou na sala,
+// ou o computador) usa a paleta _p2. Se algum sheet faltar, cai no da v0.1 e o P2 fica na paleta P2.
 function assignSkins() {
-  const pad = SHEETS.padrao;
-  SKIN = [{ sh: pad, pal: 0 }, { sh: pad, pal: 1 }];
-  if (G.mode === 'cpu') {
-    const own = SHEETS[G.cpu];
-    SKIN[1] = own && own.src !== SHEET_FALLBACK ? { sh: own, pal: 0 } : { sh: pad, pal: 1 };
-  }
+  const c = G.chars || ['padrao', 'padrao'];
+  const sh = c.map(id => SHEETS[id] || SHEETS.padrao);
+  const same = c[0] === c[1] || sh[0] === sh[1] || (sh[0].src === SHEET_FALLBACK && sh[1].src === SHEET_FALLBACK);
+  SKIN = [{ sh: sh[0], pal: 0 }, { sh: sh[1], pal: same ? 1 : 0 }];
 }
 
 // Layout: 180 px lógicos de largura, escala inteira k = floor(larguraFísica/180) (8.4, item 1)
@@ -866,11 +902,6 @@ function strikeStart(sh, move) { // instante (ms) em que começa o quadro do gol
   const a = animSeq(sh, move); if (a.frames.length < 2) return 0;
   return a.frames.slice(0, -1).length >= 1 ? sh.frames[a.frames[0]].ms || 0 : 0;
 }
-function reachOf(sh, move) { // alcance da luva no quadro do golpe, a partir do pivô (âncoras do JSON)
-  const a = animSeq(sh, move), q = sh.frames[a.frames[Math.min(1, a.frames.length - 1)]];
-  const xs = ['glove_front', 'glove_back'].map(k => q.anchors[k] ? q.anchors[k][0] : sh.pivot.x);
-  return Math.max(...xs) - sh.pivot.x;
-}
 function anchorScreen(i, key, frameNo) {
   const { sh } = skinOf(i), q = sh.frames[frameNo], an = q.anchors[key] || [sh.pivot.x, sh.pivot.y - sh.cell.h / 2];
   return { x: screenX(i) + dirOf_(i) * (an[0] - sh.pivot.x), y: L.gy - sh.pivot.y + an[1] };
@@ -887,11 +918,16 @@ function animateExchange(a, b, w, dmg, info) {
     const f = F[i], sh = skinOf(i).sh, m = mv[i];
     f.pose = m || 'idle'; f.poseT = 0; f.push = 0; f.lungeMax = 0;
     if (!attack(m)) return;
-    const other = mv[1 - i], reach = reachOf(sh, m);
+    const other = mv[1 - i];
     if (w === 1 - i) return; // golpe interrompido/aparado: não avança até o fim
-    const gapX = 76; // distância entre os lutadores em repouso (52 x 128)
-    const target = (attack(other) && w === null) ? gapX / 2 : gapX - 16; // no choque, encontram-se no meio
-    f.lungeMax = clamp(Math.round(target - reach), 0, 30);
+    // Avanço pela extensão real dos quadros (corpos de tamanhos diferentes): a ponta da luva no quadro do golpe
+    // encosta (1 px) na frente do rival na pose em que ele está quando a luva chega; no choque, as luvas se tocam no meio.
+    const gapX = Math.abs(baseX(1) - baseX(0)); // 76 (52 x 128)
+    const tip = sh.frames[animSeq(sh, m).frames[Math.min(1, animSeq(sh, m).frames.length - 1)]].front;
+    let target;
+    if (attack(other) && w === null) target = gapX / 2 - tip + 1;
+    else { const osh = skinOf(1 - i).sh, of = osh.frames[animSeq(osh, other || 'idle').frames[0]]; target = gapX - tip - of.front + 1; }
+    f.lungeMax = clamp(Math.round(target), 0, 40);
     f.lungeAt = strikeStart(sh, m);
   });
   // sons no t = 0 da revelação: o assobio de cada lado que golpeou
@@ -929,7 +965,9 @@ function impact(a, b, w, dmg, info) {
     }
     if (!mvL) T(() => play('crowd/laugh'), 200);
   } else if (a && a === b) {
-    if (a !== 'bloqueio') { addFx('impacto', 90, L.gy - 26, { n: a === 'forte' ? 3 : 2 }); doShake(1, 80); freezeUntil = now() + 60; }
+    if (a !== 'bloqueio') { // choque: faísca no meio, na altura média das luvas dos dois corpos
+      const gy = [0, 1].map(i => { const fs = animSeq(skinOf(i).sh, a).frames; return anchorScreen(i, 'glove_front', fs[Math.min(1, fs.length - 1)]).y; });
+      addFx('impacto', Math.round((screenX(0) + screenX(1)) / 2), Math.round((gy[0] + gy[1]) / 2), { n: a === 'forte' ? 3 : 2 }); doShake(1, 80); freezeUntil = now() + 60; }
     play(a === 'fraco' ? 'fight/clash_fraco' : a === 'forte' ? 'fight/clash_forte' : 'fight/clash_bloqueio');
     if (a === 'bloqueio') T(() => play('crowd/laugh'), 200);
     if (dmg[0]) F.forEach(f => { f.pose = 'hit'; f.poseT = 0; f.flash = 33; f.push = 3; f.lungeMax = 0; });
@@ -1112,6 +1150,24 @@ $('#volsfx').addEventListener('input', e => { pref.sfx = e.target.value / 100; a
 $('#gocpu').addEventListener('click', () => $('#cpulist').classList.toggle('show'));
 $('#cpulist').innerHTML = Object.entries(CPUS).map(([id, c]) => `<button class="mbtn" data-cpu="${id}">${c.name}<span>${c.bio}</span></button>`).join('');
 $('#cpulist').addEventListener('click', e => { const b = e.target.closest('[data-cpu]'); if (b) { startSession('cpu', b.dataset.cpu); startFight(false); } });
+// Seletor do seu camarão: quadro parado (o primeiro do estado "parado") e nome; a escolha fica no aparelho
+function renderCharSel() {
+  const box = $('#charsel');
+  if (!box.children.length) {
+    box.innerHTML = CHAR_IDS.map(id => `<button data-char="${id}" role="radio" aria-label="${CHAR_NAMES[id]}"><canvas width="64" height="64"></canvas>${CHAR_NAMES[id]}</button>`).join('');
+    box.addEventListener('click', e => { const b = e.target.closest('[data-char]'); if (b) { setMyChar(b.dataset.char); renderCharSel(); } });
+  }
+  $$('#charsel [data-char]').forEach(b => {
+    const id = b.dataset.char, on = id === MY_CHAR, sh = SHEETS[id];
+    b.classList.toggle('sel', on); b.setAttribute('aria-checked', on ? 'true' : 'false');
+    const cv = b.querySelector('canvas'), x = cv.getContext('2d');
+    if (!sh || cv.dataset.drawn) return;
+    const q = sh.frames[sh.anim.idle.frames[0]];
+    x.imageSmoothingEnabled = false; x.clearRect(0, 0, 64, 64);
+    x.drawImage(sh.img[0], q.x, q.y, q.w, q.h, 32 - sh.pivot.x, 64 - sh.pivot.y - 1, q.w, q.h);
+    cv.dataset.drawn = '1';
+  });
+}
 function openLobby() {
   $('#lobbychoose').style.display = 'block'; $('#lobbyhost').style.display = 'none'; $('#netmsg').textContent = ''; $('#netmsg').classList.remove('err');
   show('#menu', false); show('#lobby', true);
@@ -1155,18 +1211,18 @@ const artReady = Promise.all([
 ]).then(() => {
   const it = uiItem('radio_grade_tile'), c = document.createElement('canvas'); c.width = it.w; c.height = it.h;
   c.getContext('2d').drawImage(IMG.ui, it.x, it.y, it.w, it.h, 0, 0, it.w, it.h); PAT = ctx.createPattern(c, 'repeat');
-  assignSkins(); layout();
+  assignSkins(); layout(); renderCharSel();
   $('#loading').style.display = 'none';
 }).catch(e => { console.error('Falha ao carregar a arte:', e && e.message); $('#loading').textContent = 'Não foi possível carregar a arte. Recarregue a página.'; });
 const audioReady = audioInit();
 
-renderOpts(); refreshDataInfo(); applyPrefs(false); layout();
+renderOpts(); refreshDataInfo(); applyPrefs(false); layout(); renderCharSel();
 const qs = new URLSearchParams(location.search).get('sala');
 if (qs) { openLobby(); $('#codein').value = qs.toUpperCase().slice(0, 4); netMsg('Toque em Entrar para lutar na sala ' + $('#codein').value + '.'); }
 else playMusic('music_menu', 1.0);
 window.addEventListener('pagehide', () => { if (G.mode === 'online') send({ t: 'bye' }); });
 requestAnimationFrame(frame);
-window.__camarao = { VERSION, G, get S() { return S; }, F, get LOG() { return LOG; }, toCSV, get NET() { return NET; }, A, L, pref, SHEETS, get SKIN() { return SKIN; }, artReady, audioReady, myPick, toggleSound }; // gancho para testes
+window.__camarao = { VERSION, G, get S() { return S; }, F, get LOG() { return LOG; }, toCSV, get NET() { return NET; }, A, L, pref, SHEETS, get SKIN() { return SKIN; }, get MY_CHAR() { return MY_CHAR; }, setMyChar, assignSkins, screenX, artReady, audioReady, myPick, toggleSound }; // gancho para testes
 </script>
 </body>
 </html>
