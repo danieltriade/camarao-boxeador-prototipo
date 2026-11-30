@@ -1,0 +1,38 @@
+# Workflow de uso único: traz para o repositório os binários da v0.2 (arte e áudio), que a
+# integração usada pelo Tech Lead não consegue enviar com segurança. Confere o SHA-256 do pacote
+# antes de commitar. Removido logo depois pelo próximo commit.
+name: importar-v02
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/importar-v02.yml']
+permissions:
+  contents: write
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar e conferir o pacote
+        env:
+          URL: "https://plnctlcdktxkknlztgcc.supabase.co/storage/v1/object/sign/agent-handoffs/e6a17a21-7c1f-4832-b5d3-af7249aea429/3f290665-06e2-4afe-81d7-11cf49fd9a46/site-v02.tar?token=eyJraWQiOiJiZjQ1MDhkOS0zMWRkLTRiY2EtYmE0ZS1jYWZkYWNlMmI1NGIiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJhZ2VudC1oYW5kb2Zmcy9lNmExN2EyMS03YzFmLTQ4MzItYjVkMy1hZjcyNDlhZWE0MjkvM2YyOTA2NjUtMDZlMi00YWZlLTgxZDctMTFjZjQ5ZmQ5YTQ2L3NpdGUtdjAyLnRhciIsInNjb3BlIjoiZG93bmxvYWQiLCJpYXQiOjE3OTYwNzEyNDAsImV4cCI6MTc5NjE1NzY0MH0.4alkojb2VmNauIw2tt6K1q0uoqgkdjDhdAIQqYRu86U"
+          SHA: "e81264281f47887a371bf11089ecf2e7cce19499825c6e01749ee1926e422fe3"
+        run: |
+          curl -fsSL "$URL" -o /tmp/site.tar
+          echo "$SHA  /tmp/site.tar" | sha256sum -c -
+          tar -xf /tmp/site.tar
+          git status --short | head -100
+      - name: Commitar como danieltriade (noreply)
+        env:
+          GIT_AUTHOR_NAME: danieltriade
+          GIT_AUTHOR_EMAIL: 346521101+danieltriade@users.noreply.github.com
+          GIT_COMMITTER_NAME: danieltriade
+          GIT_COMMITTER_EMAIL: 346521101+danieltriade@users.noreply.github.com
+        run: |
+          git add -- v0.1/index.html
+          git commit -m "chore: mover a v0.1 para /v0.1/ sem alteracoes" -m "Copia byte a byte do index.html atual da main (4241314, que inclui o STUN/TURN de teste e a mensagem de timeout de f2c5855). Os links ?sala= continuam funcionando em /v0.1/." -m "Co-Authored-By: Volund OS <287815646+volundos[bot]@users.noreply.github.com>"
+          git add -- assets
+          git commit -m "feat(assets): adicionar arte e audio v0.1 do Diretor de Arte e do Diretor de Audio" -m "Pixel art (sheets do camarao P1/P2, ringue, efeitos e UI, com JSONs) e audio (54 SFX WAV, 5 musicas MP3 e manifest.json), sem alteracoes em relacao a base do estudio." -m "Co-Authored-By: Volund OS <287815646+volundos[bot]@users.noreply.github.com>"
+          git add -- index.html README.md
+          git commit -m "feat: prototipo v0.2 com arte e audio integrados" -m "Canvas logico de 180 px em escala inteira, sheets por id de personagem guiados pelo JSON, HUD de conchas, placa do locutor, dial de tempo e painel de radio. Audio pelo manifest com destrave no primeiro toque, som on/off salvo, volumes separados, limite de vozes e sons de golpe so depois da revelacao. Regras, rede (STUN/TURN de teste) e metricas da v0.1 mantidas; salas com prefixo proprio (camarao-proto-v02-) e dados em chaves separadas." -m "Co-Authored-By: Volund OS <287815646+volundos[bot]@users.noreply.github.com>"
+          git push origin HEAD:main
