@@ -1,0 +1,1406 @@
+{
+ "name": "Camarao Boxeador - audio v0.1 (prototipo)",
+ "generated_by": "gerar_audio.py",
+ "license": "Obra propria do estudio, sintetizada em codigo. Sem samples ou trechos de terceiros.",
+ "sample_rate": 22050,
+ "formats": {
+  "sfx": "WAV PCM 16 bits mono 22050 Hz",
+  "music": "MP3 mono 22050 Hz 40k CBR (libmp3lame)"
+ },
+ "buses": {
+  "music": {
+   "default_volume": 0.7
+  },
+  "sfx": {
+   "default_volume": 1.0
+  },
+  "voice": {
+   "default_volume": 1.0,
+   "parent": "sfx"
+  }
+ },
+ "limits": {
+  "max_voices_total": 12,
+  "max_voices_mobile": 10,
+  "music_voices": 2
+ },
+ "loop_rule": "Musica com loop: AudioBufferSourceNode.loop=true, loopStart=loop_start_s, loopEnd=loop_end_s, start(when, loop_start_s).",
+ "total_bytes": 1465370,
+ "events": [
+  {
+   "event": "ui/tap",
+   "ids": [
+    "ui_tap_01",
+    "ui_tap_02"
+   ],
+   "hook": "pointerdown em qualquer <button> de menu, lobby, resultado e nota (exceto .mv)",
+   "bus": "sfx"
+  },
+  {
+   "event": "ui/back",
+   "ids": [
+    "ui_back_01"
+   ],
+   "hook": "#lobbyback, data-act=menu, saida segurando II",
+   "bus": "sfx"
+  },
+  {
+   "event": "ui/room_created",
+   "ids": [
+    "ui_room_created_01"
+   ],
+   "hook": "hostRoom(): peer.on('open')",
+   "bus": "sfx"
+  },
+  {
+   "event": "ui/rival_joined",
+   "ids": [
+    "ui_rival_joined_01"
+   ],
+   "hook": "onMsg 'ready' (anfitriao) e 'hello' (convidado)",
+   "bus": "sfx"
+  },
+  {
+   "event": "ui/error",
+   "ids": [
+    "ui_error_01"
+   ],
+   "hook": "netFail(), netMsg(..., true), connectionLost()",
+   "bus": "sfx"
+  },
+  {
+   "event": "fight/intro",
+   "ids": [
+    "radio_vinheta_01"
+   ],
+   "hook": "startFight(isRematch=false)",
+   "bus": "sfx"
+  },
+  {
+   "event": "fight/turn_open",
+   "ids": [
+    "turn_open_01"
+   ],
+   "hook": "startRound()",
+   "bus": "sfx"
+  },
+  {
+   "event": "fight/lock_me",
+   "ids": [
+    "lock_me_01"
+   ],
+   "hook": "myPick(move, btn) com move != null - MESMO som para os 3 golpes",
+   "bus": "sfx"
+  },
+  {
+   "event": "fight/lock_rival",
+   "ids": [
+    "lock_rival_01"
+   ],
+   "hook": "updateReady() quando P[opp].ready vira true (pickCPU / onMsg 'commit')",
+   "bus": "sfx"
+  },
+  {
+   "event": "fight/timer_tick",
+   "ids": [
+    "timer_tick_01"
+   ],
+   "hook": "frame(): faltam 2 s (e 3 s no timer de 5 s), so se eu ainda nao escolhi",
+   "bus": "sfx"
+  },
+  {
+   "event": "fight/timer_last",
+   "ids": [
+    "timer_last_01"
+   ],
+   "hook": "frame(): falta 1 s, so se eu ainda nao escolhi",
+   "bus": "sfx"
+  },
+  {
+   "event": "fight/timer_out",
+   "ids": [
+    "timer_out_01"
+   ],
+   "hook": "myPick(null) por tempo esgotado (fiquei parado)",
+   "bus": "sfx"
+  },
+  {
+   "event": "fight/count_3",
+   "ids": [
+    "count_3_01"
+   ],
+   "hook": "lockIn(): k=0 (0 ms)",
+   "bus": "sfx"
+  },
+  {
+   "event": "fight/count_2",
+   "ids": [
+    "count_2_01"
+   ],
+   "hook": "lockIn(): k=1 (300 ms)",
+   "bus": "sfx"
+  },
+  {
+   "event": "fight/count_1",
+   "ids": [
+    "count_1_01"
+   ],
+   "hook": "lockIn(): k=2 (600 ms)",
+   "bus": "sfx"
+  },
+  {
+   "event": "fight/count_soco",
+   "ids": [
+    "count_soco_01"
+   ],
+   "hook": "lockIn(): k=3 (900 ms), texto 'SOCO!'",
+   "bus": "sfx"
+  },
+  {
+   "event": "fight/swing_fraco",
+   "ids": [
+    "swing_fraco_01",
+    "swing_fraco_02"
+   ],
+   "hook": "resolve()/animateExchange(): t=0, para cada lado que jogou 'fraco'",
+   "bus": "sfx"
+  },
+  {
+   "event": "fight/swing_forte",
+   "ids": [
+    "swing_forte_01",
+    "swing_forte_02"
+   ],
+   "hook": "resolve()/animateExchange(): t=0, para cada lado que jogou 'forte'",
+   "bus": "sfx"
+  },
+  {
+   "event": "fight/hit_fraco",
+   "ids": [
+    "hit_fraco_01",
+    "hit_fraco_02"
+   ],
+   "hook": "animateExchange() +150 ms: vencedor jogou 'fraco' (interrompeu o forte ou acertou o parado)",
+   "bus": "sfx"
+  },
+  {
+   "event": "fight/hit_forte",
+   "ids": [
+    "hit_forte_01",
+    "hit_forte_02"
+   ],
+   "hook": "animateExchange() +150 ms: vencedor jogou 'forte'",
+   "bus": "sfx"
+  },
+  {
+   "event": "fight/block_parry",
+   "ids": [
+    "block_parry_01",
+    "block_parry_02"
+   ],
+   "hook": "+150 ms: bloqueio venceu o fraco (aparou); seguido de hit_fraco +80 ms (contra-ataque)",
+   "bus": "sfx"
+  },
+  {
+   "event": "fight/block_break",
+   "ids": [
+    "block_break_01"
+   ],
+   "hook": "+150 ms: forte venceu o bloqueio (quebrou a defesa), junto com hit_forte",
+   "bus": "sfx"
+  },
+  {
+   "event": "fight/whiff",
+   "ids": [
+    "whiff_01"
+   ],
+   "hook": "+150 ms: golpe do perdedor que foi interrompido (forte x fraco) ou bloqueio x parado",
+   "bus": "sfx"
+  },
+  {
+   "event": "fight/clash_fraco",
+   "ids": [
+    "clash_light_01"
+   ],
+   "hook": "+150 ms: fraco x fraco",
+   "bus": "sfx"
+  },
+  {
+   "event": "fight/clash_forte",
+   "ids": [
+    "clash_heavy_01"
+   ],
+   "hook": "+150 ms: forte x forte",
+   "bus": "sfx"
+  },
+  {
+   "event": "fight/clash_bloqueio",
+   "ids": [
+    "clash_block_01"
+   ],
+   "hook": "+150 ms: bloqueio x bloqueio",
+   "bus": "sfx"
+  },
+  {
+   "event": "fight/hurt",
+   "ids": [
+    "hurt_grunt_01",
+    "hurt_grunt_02"
+   ],
+   "hook": "+180 ms: camarao que tomou dano (os dois, se os dois perdem 1)",
+   "bus": "sfx"
+  },
+  {
+   "event": "fight/shell_lost",
+   "ids": [
+    "shell_lost_01"
+   ],
+   "hook": "+250 ms: uma vez por concha perdida (dano 2 = duas, com 120 ms entre elas)",
+   "bus": "sfx"
+  },
+  {
+   "event": "fight/shell_last",
+   "ids": [
+    "shell_last_01"
+   ],
+   "hook": "+450 ms: algum camarao ficou com 1 concha (e liga music_fight_tension)",
+   "bus": "sfx"
+  },
+  {
+   "event": "fight/ko",
+   "ids": [
+    "ko_impact_01"
+   ],
+   "hook": "knockout()",
+   "bus": "sfx"
+  },
+  {
+   "event": "fight/ko_fly",
+   "ids": [
+    "ko_fly_01"
+   ],
+   "hook": "knockout() +120 ms (camarao voando para fora do balde)",
+   "bus": "sfx"
+  },
+  {
+   "event": "fight/ko_splash",
+   "ids": [
+    "splash_01"
+   ],
+   "hook": "knockout() +750 ms (cai no raso)",
+   "bus": "sfx"
+  },
+  {
+   "event": "fight/sudden_death",
+   "ids": [
+    "sudden_death_01"
+   ],
+   "hook": "resolve(): sudden = true ('Empate! Morte subita.')",
+   "bus": "sfx"
+  },
+  {
+   "event": "fight/rematch",
+   "ids": [
+    "rematch_01"
+   ],
+   "hook": "startFight(isRematch=true) - substitui a vinheta",
+   "bus": "sfx"
+  },
+  {
+   "event": "crowd/ooh",
+   "ids": [
+    "crowd_ooh_01"
+   ],
+   "hook": "+200 ms: hit_forte ou block_break",
+   "bus": "sfx"
+  },
+  {
+   "event": "crowd/cheer",
+   "ids": [
+    "crowd_cheer_01"
+   ],
+   "hook": "knockout() +300 ms; e na vitoria",
+   "bus": "sfx"
+  },
+  {
+   "event": "crowd/laugh",
+   "ids": [
+    "crowd_laugh_01"
+   ],
+   "hook": "+200 ms: 'Ficou parado!', clash_bloqueio",
+   "bus": "sfx"
+  },
+  {
+   "event": "gull/squawk",
+   "ids": [
+    "gull_squawk_01",
+    "gull_squawk_02"
+   ],
+   "hook": "'Os dois travaram!' (sempre) e menu ocioso (1 vez a cada 25-40 s)",
+   "bus": "sfx"
+  },
+  {
+   "event": "gull/laugh",
+   "ids": [
+    "gull_laugh_01"
+   ],
+   "hook": "endFight() +1,2 s em 1 de cada 4 lutas (a gaivota de olho no resultado)",
+   "bus": "sfx"
+  },
+  {
+   "event": "vo/announcer_short",
+   "ids": [
+    "vo_blab_s_01",
+    "vo_blab_s_02"
+   ],
+   "hook": "say(t) com t de 1 a 12 caracteres (exceto '3','2','1','SOCO!')",
+   "bus": "voice"
+  },
+  {
+   "event": "vo/announcer_medium",
+   "ids": [
+    "vo_blab_m_01",
+    "vo_blab_m_02"
+   ],
+   "hook": "say(t) com t de 13 a 24 caracteres",
+   "bus": "voice"
+  },
+  {
+   "event": "vo/announcer_long",
+   "ids": [
+    "vo_blab_l_01"
+   ],
+   "hook": "say(t) com t de 25+ caracteres",
+   "bus": "voice"
+  },
+  {
+   "event": "vo/announcer_shout",
+   "ids": [
+    "vo_shout_01",
+    "vo_shout_02"
+   ],
+   "hook": "say(t) com KO_LINES (nocaute) e 'Empate! Morte subita.'",
+   "bus": "voice"
+  },
+  {
+   "event": "music/menu",
+   "ids": [
+    "music_menu"
+   ],
+   "hook": "showMenu(), openLobby(), tela de resultado apos o stinger",
+   "bus": "music"
+  },
+  {
+   "event": "music/fight",
+   "ids": [
+    "music_fight"
+   ],
+   "hook": "startFight() (recomeca do inicio a cada luta e revanche)",
+   "bus": "music"
+  },
+  {
+   "event": "music/fight_tension",
+   "ids": [
+    "music_fight_tension"
+   ],
+   "hook": "algum camarao com 1 concha: crossfade sincronizado a partir de music_fight",
+   "bus": "music"
+  },
+  {
+   "event": "music/stinger_win",
+   "ids": [
+    "stinger_win"
+   ],
+   "hook": "endFight(): iWon = true (musica da luta sai em 0,3 s)",
+   "bus": "music"
+  },
+  {
+   "event": "music/stinger_lose",
+   "ids": [
+    "stinger_lose"
+   ],
+   "hook": "endFight(): iWon = false (musica da luta sai em 0,3 s)",
+   "bus": "music"
+  }
+ ],
+ "sounds": [
+  {
+   "id": "ui_tap_01",
+   "file": "sfx/ui_tap_01.wav",
+   "event": "ui/tap",
+   "bus": "sfx",
+   "volume": 0.7,
+   "loop": false,
+   "variations": [
+    "ui_tap_01",
+    "ui_tap_02"
+   ],
+   "priority": 6,
+   "max_voices": 2,
+   "pitch_jitter": 0.04,
+   "duration_s": 0.075,
+   "hook": "pointerdown em qualquer <button> de menu, lobby, resultado e nota (exceto .mv)"
+  },
+  {
+   "id": "ui_tap_02",
+   "file": "sfx/ui_tap_02.wav",
+   "event": "ui/tap",
+   "bus": "sfx",
+   "volume": 0.7,
+   "loop": false,
+   "variations": [
+    "ui_tap_01",
+    "ui_tap_02"
+   ],
+   "priority": 6,
+   "max_voices": 2,
+   "pitch_jitter": 0.04,
+   "duration_s": 0.075,
+   "hook": "pointerdown em qualquer <button> de menu, lobby, resultado e nota (exceto .mv)"
+  },
+  {
+   "id": "ui_back_01",
+   "file": "sfx/ui_back_01.wav",
+   "event": "ui/back",
+   "bus": "sfx",
+   "volume": 0.6,
+   "loop": false,
+   "variations": [
+    "ui_back_01"
+   ],
+   "priority": 6,
+   "max_voices": 1,
+   "pitch_jitter": 0.0,
+   "duration_s": 0.1,
+   "hook": "#lobbyback, data-act=menu, saida segurando II"
+  },
+  {
+   "id": "ui_room_created_01",
+   "file": "sfx/ui_room_created_01.wav",
+   "event": "ui/room_created",
+   "bus": "sfx",
+   "volume": 0.37,
+   "loop": false,
+   "variations": [
+    "ui_room_created_01"
+   ],
+   "priority": 4,
+   "max_voices": 1,
+   "pitch_jitter": 0.0,
+   "duration_s": 0.58,
+   "hook": "hostRoom(): peer.on('open')"
+  },
+  {
+   "id": "ui_rival_joined_01",
+   "file": "sfx/ui_rival_joined_01.wav",
+   "event": "ui/rival_joined",
+   "bus": "sfx",
+   "volume": 0.35,
+   "loop": false,
+   "variations": [
+    "ui_rival_joined_01"
+   ],
+   "priority": 3,
+   "max_voices": 1,
+   "pitch_jitter": 0.0,
+   "duration_s": 0.63,
+   "hook": "onMsg 'ready' (anfitriao) e 'hello' (convidado)"
+  },
+  {
+   "id": "ui_error_01",
+   "file": "sfx/ui_error_01.wav",
+   "event": "ui/error",
+   "bus": "sfx",
+   "volume": 0.24,
+   "loop": false,
+   "variations": [
+    "ui_error_01"
+   ],
+   "priority": 3,
+   "max_voices": 1,
+   "pitch_jitter": 0.0,
+   "duration_s": 0.353,
+   "hook": "netFail(), netMsg(..., true), connectionLost()"
+  },
+  {
+   "id": "radio_vinheta_01",
+   "file": "sfx/radio_vinheta_01.wav",
+   "event": "fight/intro",
+   "bus": "sfx",
+   "volume": 0.55,
+   "loop": false,
+   "variations": [
+    "radio_vinheta_01"
+   ],
+   "priority": 3,
+   "max_voices": 1,
+   "pitch_jitter": 0.0,
+   "duration_s": 1.39,
+   "hook": "startFight(isRematch=false)"
+  },
+  {
+   "id": "turn_open_01",
+   "file": "sfx/turn_open_01.wav",
+   "event": "fight/turn_open",
+   "bus": "sfx",
+   "volume": 0.3,
+   "loop": false,
+   "variations": [
+    "turn_open_01"
+   ],
+   "priority": 7,
+   "max_voices": 1,
+   "pitch_jitter": 0.03,
+   "duration_s": 0.11,
+   "hook": "startRound()"
+  },
+  {
+   "id": "lock_me_01",
+   "file": "sfx/lock_me_01.wav",
+   "event": "fight/lock_me",
+   "bus": "sfx",
+   "volume": 1.0,
+   "loop": false,
+   "variations": [
+    "lock_me_01"
+   ],
+   "priority": 2,
+   "max_voices": 1,
+   "pitch_jitter": 0.0,
+   "duration_s": 0.13,
+   "hook": "myPick(move, btn) com move != null - MESMO som para os 3 golpes"
+  },
+  {
+   "id": "lock_rival_01",
+   "file": "sfx/lock_rival_01.wav",
+   "event": "fight/lock_rival",
+   "bus": "sfx",
+   "volume": 0.84,
+   "loop": false,
+   "variations": [
+    "lock_rival_01"
+   ],
+   "priority": 3,
+   "max_voices": 1,
+   "pitch_jitter": 0.0,
+   "duration_s": 0.13,
+   "hook": "updateReady() quando P[opp].ready vira true (pickCPU / onMsg 'commit')"
+  },
+  {
+   "id": "timer_tick_01",
+   "file": "sfx/timer_tick_01.wav",
+   "event": "fight/timer_tick",
+   "bus": "sfx",
+   "volume": 0.58,
+   "loop": false,
+   "variations": [
+    "timer_tick_01"
+   ],
+   "priority": 5,
+   "max_voices": 1,
+   "pitch_jitter": 0.0,
+   "duration_s": 0.07,
+   "hook": "frame(): faltam 2 s (e 3 s no timer de 5 s), so se eu ainda nao escolhi"
+  },
+  {
+   "id": "timer_last_01",
+   "file": "sfx/timer_last_01.wav",
+   "event": "fight/timer_last",
+   "bus": "sfx",
+   "volume": 0.61,
+   "loop": false,
+   "variations": [
+    "timer_last_01"
+   ],
+   "priority": 5,
+   "max_voices": 1,
+   "pitch_jitter": 0.0,
+   "duration_s": 0.09,
+   "hook": "frame(): falta 1 s, so se eu ainda nao escolhi"
+  },
+  {
+   "id": "timer_out_01",
+   "file": "sfx/timer_out_01.wav",
+   "event": "fight/timer_out",
+   "bus": "sfx",
+   "volume": 0.19,
+   "loop": false,
+   "variations": [
+    "timer_out_01"
+   ],
+   "priority": 3,
+   "max_voices": 1,
+   "pitch_jitter": 0.0,
+   "duration_s": 0.38,
+   "hook": "myPick(null) por tempo esgotado (fiquei parado)"
+  },
+  {
+   "id": "count_3_01",
+   "file": "sfx/count_3_01.wav",
+   "event": "fight/count_3",
+   "bus": "sfx",
+   "volume": 0.5,
+   "loop": false,
+   "variations": [
+    "count_3_01"
+   ],
+   "priority": 2,
+   "max_voices": 1,
+   "pitch_jitter": 0.0,
+   "duration_s": 0.13,
+   "hook": "lockIn(): k=0 (0 ms)"
+  },
+  {
+   "id": "count_2_01",
+   "file": "sfx/count_2_01.wav",
+   "event": "fight/count_2",
+   "bus": "sfx",
+   "volume": 0.5,
+   "loop": false,
+   "variations": [
+    "count_2_01"
+   ],
+   "priority": 2,
+   "max_voices": 1,
+   "pitch_jitter": 0.0,
+   "duration_s": 0.13,
+   "hook": "lockIn(): k=1 (300 ms)"
+  },
+  {
+   "id": "count_1_01",
+   "file": "sfx/count_1_01.wav",
+   "event": "fight/count_1",
+   "bus": "sfx",
+   "volume": 0.5,
+   "loop": false,
+   "variations": [
+    "count_1_01"
+   ],
+   "priority": 2,
+   "max_voices": 1,
+   "pitch_jitter": 0.0,
+   "duration_s": 0.13,
+   "hook": "lockIn(): k=2 (600 ms)"
+  },
+  {
+   "id": "count_soco_01",
+   "file": "sfx/count_soco_01.wav",
+   "event": "fight/count_soco",
+   "bus": "sfx",
+   "volume": 0.6,
+   "loop": false,
+   "variations": [
+    "count_soco_01"
+   ],
+   "priority": 1,
+   "max_voices": 1,
+   "pitch_jitter": 0.0,
+   "duration_s": 0.91,
+   "hook": "lockIn(): k=3 (900 ms), texto 'SOCO!'"
+  },
+  {
+   "id": "swing_fraco_01",
+   "file": "sfx/swing_fraco_01.wav",
+   "event": "fight/swing_fraco",
+   "bus": "sfx",
+   "volume": 0.58,
+   "loop": false,
+   "variations": [
+    "swing_fraco_01",
+    "swing_fraco_02"
+   ],
+   "priority": 4,
+   "max_voices": 2,
+   "pitch_jitter": 0.05,
+   "duration_s": 0.13,
+   "hook": "resolve()/animateExchange(): t=0, para cada lado que jogou 'fraco'"
+  },
+  {
+   "id": "swing_fraco_02",
+   "file": "sfx/swing_fraco_02.wav",
+   "event": "fight/swing_fraco",
+   "bus": "sfx",
+   "volume": 0.58,
+   "loop": false,
+   "variations": [
+    "swing_fraco_01",
+    "swing_fraco_02"
+   ],
+   "priority": 4,
+   "max_voices": 2,
+   "pitch_jitter": 0.05,
+   "duration_s": 0.13,
+   "hook": "resolve()/animateExchange(): t=0, para cada lado que jogou 'fraco'"
+  },
+  {
+   "id": "swing_forte_01",
+   "file": "sfx/swing_forte_01.wav",
+   "event": "fight/swing_forte",
+   "bus": "sfx",
+   "volume": 0.45,
+   "loop": false,
+   "variations": [
+    "swing_forte_01",
+    "swing_forte_02"
+   ],
+   "priority": 4,
+   "max_voices": 2,
+   "pitch_jitter": 0.05,
+   "duration_s": 0.25,
+   "hook": "resolve()/animateExchange(): t=0, para cada lado que jogou 'forte'"
+  },
+  {
+   "id": "swing_forte_02",
+   "file": "sfx/swing_forte_02.wav",
+   "event": "fight/swing_forte",
+   "bus": "sfx",
+   "volume": 0.45,
+   "loop": false,
+   "variations": [
+    "swing_forte_01",
+    "swing_forte_02"
+   ],
+   "priority": 4,
+   "max_voices": 2,
+   "pitch_jitter": 0.05,
+   "duration_s": 0.25,
+   "hook": "resolve()/animateExchange(): t=0, para cada lado que jogou 'forte'"
+  },
+  {
+   "id": "hit_fraco_01",
+   "file": "sfx/hit_fraco_01.wav",
+   "event": "fight/hit_fraco",
+   "bus": "sfx",
+   "volume": 0.75,
+   "loop": false,
+   "variations": [
+    "hit_fraco_01",
+    "hit_fraco_02"
+   ],
+   "priority": 1,
+   "max_voices": 2,
+   "pitch_jitter": 0.05,
+   "duration_s": 0.16,
+   "hook": "animateExchange() +150 ms: vencedor jogou 'fraco' (interrompeu o forte ou acertou o parado)"
+  },
+  {
+   "id": "hit_fraco_02",
+   "file": "sfx/hit_fraco_02.wav",
+   "event": "fight/hit_fraco",
+   "bus": "sfx",
+   "volume": 0.75,
+   "loop": false,
+   "variations": [
+    "hit_fraco_01",
+    "hit_fraco_02"
+   ],
+   "priority": 1,
+   "max_voices": 2,
+   "pitch_jitter": 0.05,
+   "duration_s": 0.16,
+   "hook": "animateExchange() +150 ms: vencedor jogou 'fraco' (interrompeu o forte ou acertou o parado)"
+  },
+  {
+   "id": "hit_forte_01",
+   "file": "sfx/hit_forte_01.wav",
+   "event": "fight/hit_forte",
+   "bus": "sfx",
+   "volume": 0.85,
+   "loop": false,
+   "variations": [
+    "hit_forte_01",
+    "hit_forte_02"
+   ],
+   "priority": 1,
+   "max_voices": 2,
+   "pitch_jitter": 0.04,
+   "duration_s": 0.42,
+   "hook": "animateExchange() +150 ms: vencedor jogou 'forte'"
+  },
+  {
+   "id": "hit_forte_02",
+   "file": "sfx/hit_forte_02.wav",
+   "event": "fight/hit_forte",
+   "bus": "sfx",
+   "volume": 0.85,
+   "loop": false,
+   "variations": [
+    "hit_forte_01",
+    "hit_forte_02"
+   ],
+   "priority": 1,
+   "max_voices": 2,
+   "pitch_jitter": 0.04,
+   "duration_s": 0.42,
+   "hook": "animateExchange() +150 ms: vencedor jogou 'forte'"
+  },
+  {
+   "id": "block_parry_01",
+   "file": "sfx/block_parry_01.wav",
+   "event": "fight/block_parry",
+   "bus": "sfx",
+   "volume": 0.7,
+   "loop": false,
+   "variations": [
+    "block_parry_01",
+    "block_parry_02"
+   ],
+   "priority": 1,
+   "max_voices": 2,
+   "pitch_jitter": 0.04,
+   "duration_s": 0.26,
+   "hook": "+150 ms: bloqueio venceu o fraco (aparou); seguido de hit_fraco +80 ms (contra-ataque)"
+  },
+  {
+   "id": "block_parry_02",
+   "file": "sfx/block_parry_02.wav",
+   "event": "fight/block_parry",
+   "bus": "sfx",
+   "volume": 0.7,
+   "loop": false,
+   "variations": [
+    "block_parry_01",
+    "block_parry_02"
+   ],
+   "priority": 1,
+   "max_voices": 2,
+   "pitch_jitter": 0.04,
+   "duration_s": 0.26,
+   "hook": "+150 ms: bloqueio venceu o fraco (aparou); seguido de hit_fraco +80 ms (contra-ataque)"
+  },
+  {
+   "id": "block_break_01",
+   "file": "sfx/block_break_01.wav",
+   "event": "fight/block_break",
+   "bus": "sfx",
+   "volume": 0.7,
+   "loop": false,
+   "variations": [
+    "block_break_01"
+   ],
+   "priority": 1,
+   "max_voices": 1,
+   "pitch_jitter": 0.0,
+   "duration_s": 0.4,
+   "hook": "+150 ms: forte venceu o bloqueio (quebrou a defesa), junto com hit_forte"
+  },
+  {
+   "id": "whiff_01",
+   "file": "sfx/whiff_01.wav",
+   "event": "fight/whiff",
+   "bus": "sfx",
+   "volume": 0.45,
+   "loop": false,
+   "variations": [
+    "whiff_01"
+   ],
+   "priority": 4,
+   "max_voices": 1,
+   "pitch_jitter": 0.05,
+   "duration_s": 0.3,
+   "hook": "+150 ms: golpe do perdedor que foi interrompido (forte x fraco) ou bloqueio x parado"
+  },
+  {
+   "id": "clash_light_01",
+   "file": "sfx/clash_light_01.wav",
+   "event": "fight/clash_fraco",
+   "bus": "sfx",
+   "volume": 0.6,
+   "loop": false,
+   "variations": [
+    "clash_light_01"
+   ],
+   "priority": 2,
+   "max_voices": 1,
+   "pitch_jitter": 0.04,
+   "duration_s": 0.165,
+   "hook": "+150 ms: fraco x fraco"
+  },
+  {
+   "id": "clash_heavy_01",
+   "file": "sfx/clash_heavy_01.wav",
+   "event": "fight/clash_forte",
+   "bus": "sfx",
+   "volume": 0.65,
+   "loop": false,
+   "variations": [
+    "clash_heavy_01"
+   ],
+   "priority": 2,
+   "max_voices": 1,
+   "pitch_jitter": 0.0,
+   "duration_s": 0.55,
+   "hook": "+150 ms: forte x forte"
+  },
+  {
+   "id": "clash_block_01",
+   "file": "sfx/clash_block_01.wav",
+   "event": "fight/clash_bloqueio",
+   "bus": "sfx",
+   "volume": 0.55,
+   "loop": false,
+   "variations": [
+    "clash_block_01"
+   ],
+   "priority": 2,
+   "max_voices": 1,
+   "pitch_jitter": 0.0,
+   "duration_s": 0.34,
+   "hook": "+150 ms: bloqueio x bloqueio"
+  },
+  {
+   "id": "hurt_grunt_01",
+   "file": "sfx/hurt_grunt_01.wav",
+   "event": "fight/hurt",
+   "bus": "sfx",
+   "volume": 0.45,
+   "loop": false,
+   "variations": [
+    "hurt_grunt_01",
+    "hurt_grunt_02"
+   ],
+   "priority": 3,
+   "max_voices": 2,
+   "pitch_jitter": 0.06,
+   "duration_s": 0.17,
+   "hook": "+180 ms: camarao que tomou dano (os dois, se os dois perdem 1)"
+  },
+  {
+   "id": "hurt_grunt_02",
+   "file": "sfx/hurt_grunt_02.wav",
+   "event": "fight/hurt",
+   "bus": "sfx",
+   "volume": 0.45,
+   "loop": false,
+   "variations": [
+    "hurt_grunt_01",
+    "hurt_grunt_02"
+   ],
+   "priority": 3,
+   "max_voices": 2,
+   "pitch_jitter": 0.06,
+   "duration_s": 0.17,
+   "hook": "+180 ms: camarao que tomou dano (os dois, se os dois perdem 1)"
+  },
+  {
+   "id": "shell_lost_01",
+   "file": "sfx/shell_lost_01.wav",
+   "event": "fight/shell_lost",
+   "bus": "sfx",
+   "volume": 0.5,
+   "loop": false,
+   "variations": [
+    "shell_lost_01"
+   ],
+   "priority": 3,
+   "max_voices": 2,
+   "pitch_jitter": 0.03,
+   "duration_s": 0.4,
+   "hook": "+250 ms: uma vez por concha perdida (dano 2 = duas, com 120 ms entre elas)"
+  },
+  {
+   "id": "shell_last_01",
+   "file": "sfx/shell_last_01.wav",
+   "event": "fight/shell_last",
+   "bus": "sfx",
+   "volume": 0.6,
+   "loop": false,
+   "variations": [
+    "shell_last_01"
+   ],
+   "priority": 2,
+   "max_voices": 1,
+   "pitch_jitter": 0.0,
+   "duration_s": 0.661,
+   "hook": "+450 ms: algum camarao ficou com 1 concha (e liga music_fight_tension)"
+  },
+  {
+   "id": "ko_impact_01",
+   "file": "sfx/ko_impact_01.wav",
+   "event": "fight/ko",
+   "bus": "sfx",
+   "volume": 0.85,
+   "loop": false,
+   "variations": [
+    "ko_impact_01"
+   ],
+   "priority": 1,
+   "max_voices": 1,
+   "pitch_jitter": 0.0,
+   "duration_s": 1.29,
+   "hook": "knockout()"
+  },
+  {
+   "id": "ko_fly_01",
+   "file": "sfx/ko_fly_01.wav",
+   "event": "fight/ko_fly",
+   "bus": "sfx",
+   "volume": 0.16,
+   "loop": false,
+   "variations": [
+    "ko_fly_01"
+   ],
+   "priority": 3,
+   "max_voices": 1,
+   "pitch_jitter": 0.0,
+   "duration_s": 0.72,
+   "hook": "knockout() +120 ms (camarao voando para fora do balde)"
+  },
+  {
+   "id": "splash_01",
+   "file": "sfx/splash_01.wav",
+   "event": "fight/ko_splash",
+   "bus": "sfx",
+   "volume": 0.5,
+   "loop": false,
+   "variations": [
+    "splash_01"
+   ],
+   "priority": 3,
+   "max_voices": 1,
+   "pitch_jitter": 0.0,
+   "duration_s": 0.62,
+   "hook": "knockout() +750 ms (cai no raso)"
+  },
+  {
+   "id": "sudden_death_01",
+   "file": "sfx/sudden_death_01.wav",
+   "event": "fight/sudden_death",
+   "bus": "sfx",
+   "volume": 0.6,
+   "loop": false,
+   "variations": [
+    "sudden_death_01"
+   ],
+   "priority": 2,
+   "max_voices": 1,
+   "pitch_jitter": 0.0,
+   "duration_s": 1.01,
+   "hook": "resolve(): sudden = true ('Empate! Morte subita.')"
+  },
+  {
+   "id": "rematch_01",
+   "file": "sfx/rematch_01.wav",
+   "event": "fight/rematch",
+   "bus": "sfx",
+   "volume": 0.6,
+   "loop": false,
+   "variations": [
+    "rematch_01"
+   ],
+   "priority": 2,
+   "max_voices": 1,
+   "pitch_jitter": 0.0,
+   "duration_s": 0.57,
+   "hook": "startFight(isRematch=true) - substitui a vinheta"
+  },
+  {
+   "id": "crowd_ooh_01",
+   "file": "sfx/crowd_ooh_01.wav",
+   "event": "crowd/ooh",
+   "bus": "sfx",
+   "volume": 0.35,
+   "loop": false,
+   "variations": [
+    "crowd_ooh_01"
+   ],
+   "priority": 5,
+   "max_voices": 1,
+   "pitch_jitter": 0.04,
+   "duration_s": 0.9,
+   "hook": "+200 ms: hit_forte ou block_break"
+  },
+  {
+   "id": "crowd_cheer_01",
+   "file": "sfx/crowd_cheer_01.wav",
+   "event": "crowd/cheer",
+   "bus": "sfx",
+   "volume": 0.4,
+   "loop": false,
+   "variations": [
+    "crowd_cheer_01"
+   ],
+   "priority": 5,
+   "max_voices": 1,
+   "pitch_jitter": 0.03,
+   "duration_s": 1.15,
+   "hook": "knockout() +300 ms; e na vitoria"
+  },
+  {
+   "id": "crowd_laugh_01",
+   "file": "sfx/crowd_laugh_01.wav",
+   "event": "crowd/laugh",
+   "bus": "sfx",
+   "volume": 0.35,
+   "loop": false,
+   "variations": [
+    "crowd_laugh_01"
+   ],
+   "priority": 5,
+   "max_voices": 1,
+   "pitch_jitter": 0.04,
+   "duration_s": 0.85,
+   "hook": "+200 ms: 'Ficou parado!', clash_bloqueio"
+  },
+  {
+   "id": "gull_squawk_01",
+   "file": "sfx/gull_squawk_01.wav",
+   "event": "gull/squawk",
+   "bus": "sfx",
+   "volume": 0.4,
+   "loop": false,
+   "variations": [
+    "gull_squawk_01",
+    "gull_squawk_02"
+   ],
+   "priority": 6,
+   "max_voices": 1,
+   "pitch_jitter": 0.05,
+   "duration_s": 0.34,
+   "hook": "'Os dois travaram!' (sempre) e menu ocioso (1 vez a cada 25-40 s)"
+  },
+  {
+   "id": "gull_squawk_02",
+   "file": "sfx/gull_squawk_02.wav",
+   "event": "gull/squawk",
+   "bus": "sfx",
+   "volume": 0.4,
+   "loop": false,
+   "variations": [
+    "gull_squawk_01",
+    "gull_squawk_02"
+   ],
+   "priority": 6,
+   "max_voices": 1,
+   "pitch_jitter": 0.05,
+   "duration_s": 0.43,
+   "hook": "'Os dois travaram!' (sempre) e menu ocioso (1 vez a cada 25-40 s)"
+  },
+  {
+   "id": "gull_laugh_01",
+   "file": "sfx/gull_laugh_01.wav",
+   "event": "gull/laugh",
+   "bus": "sfx",
+   "volume": 0.4,
+   "loop": false,
+   "variations": [
+    "gull_laugh_01"
+   ],
+   "priority": 6,
+   "max_voices": 1,
+   "pitch_jitter": 0.03,
+   "duration_s": 0.76,
+   "hook": "endFight() +1,2 s em 1 de cada 4 lutas (a gaivota de olho no resultado)"
+  },
+  {
+   "id": "vo_blab_s_01",
+   "file": "sfx/vo_blab_s_01.wav",
+   "event": "vo/announcer_short",
+   "bus": "voice",
+   "volume": 0.38,
+   "loop": false,
+   "variations": [
+    "vo_blab_s_01",
+    "vo_blab_s_02"
+   ],
+   "priority": 4,
+   "max_voices": 1,
+   "pitch_jitter": 0.03,
+   "duration_s": 0.48,
+   "hook": "say(t) com t de 1 a 12 caracteres (exceto '3','2','1','SOCO!')"
+  },
+  {
+   "id": "vo_blab_s_02",
+   "file": "sfx/vo_blab_s_02.wav",
+   "event": "vo/announcer_short",
+   "bus": "voice",
+   "volume": 0.38,
+   "loop": false,
+   "variations": [
+    "vo_blab_s_01",
+    "vo_blab_s_02"
+   ],
+   "priority": 4,
+   "max_voices": 1,
+   "pitch_jitter": 0.03,
+   "duration_s": 0.416,
+   "hook": "say(t) com t de 1 a 12 caracteres (exceto '3','2','1','SOCO!')"
+  },
+  {
+   "id": "vo_blab_m_01",
+   "file": "sfx/vo_blab_m_01.wav",
+   "event": "vo/announcer_medium",
+   "bus": "voice",
+   "volume": 0.38,
+   "loop": false,
+   "variations": [
+    "vo_blab_m_01",
+    "vo_blab_m_02"
+   ],
+   "priority": 4,
+   "max_voices": 1,
+   "pitch_jitter": 0.03,
+   "duration_s": 0.637,
+   "hook": "say(t) com t de 13 a 24 caracteres"
+  },
+  {
+   "id": "vo_blab_m_02",
+   "file": "sfx/vo_blab_m_02.wav",
+   "event": "vo/announcer_medium",
+   "bus": "voice",
+   "volume": 0.38,
+   "loop": false,
+   "variations": [
+    "vo_blab_m_01",
+    "vo_blab_m_02"
+   ],
+   "priority": 4,
+   "max_voices": 1,
+   "pitch_jitter": 0.03,
+   "duration_s": 0.657,
+   "hook": "say(t) com t de 13 a 24 caracteres"
+  },
+  {
+   "id": "vo_blab_l_01",
+   "file": "sfx/vo_blab_l_01.wav",
+   "event": "vo/announcer_long",
+   "bus": "voice",
+   "volume": 0.38,
+   "loop": false,
+   "variations": [
+    "vo_blab_l_01"
+   ],
+   "priority": 4,
+   "max_voices": 1,
+   "pitch_jitter": 0.03,
+   "duration_s": 1.016,
+   "hook": "say(t) com t de 25+ caracteres"
+  },
+  {
+   "id": "vo_shout_01",
+   "file": "sfx/vo_shout_01.wav",
+   "event": "vo/announcer_shout",
+   "bus": "voice",
+   "volume": 0.35,
+   "loop": false,
+   "variations": [
+    "vo_shout_01",
+    "vo_shout_02"
+   ],
+   "priority": 2,
+   "max_voices": 1,
+   "pitch_jitter": 0.0,
+   "duration_s": 0.539,
+   "hook": "say(t) com KO_LINES (nocaute) e 'Empate! Morte subita.'"
+  },
+  {
+   "id": "vo_shout_02",
+   "file": "sfx/vo_shout_02.wav",
+   "event": "vo/announcer_shout",
+   "bus": "voice",
+   "volume": 0.35,
+   "loop": false,
+   "variations": [
+    "vo_shout_01",
+    "vo_shout_02"
+   ],
+   "priority": 2,
+   "max_voices": 1,
+   "pitch_jitter": 0.0,
+   "duration_s": 0.622,
+   "hook": "say(t) com KO_LINES (nocaute) e 'Empate! Morte subita.'"
+  },
+  {
+   "id": "music_menu",
+   "file": "music/music_menu.mp3",
+   "event": "music/menu",
+   "bus": "music",
+   "volume": 0.35,
+   "loop": true,
+   "variations": [
+    "music_menu"
+   ],
+   "priority": 9,
+   "max_voices": 2,
+   "pitch_jitter": 0.0,
+   "duration_s": 24.5,
+   "hook": "showMenu(), openLobby(), tela de resultado apos o stinger",
+   "loop_start_s": 0.249977,
+   "loop_end_s": 24.249977,
+   "loop_length_samples": 529200,
+   "loop_start_sample": 5512
+  },
+  {
+   "id": "music_fight",
+   "file": "music/music_fight.mp3",
+   "event": "music/fight",
+   "bus": "music",
+   "volume": 0.3,
+   "loop": true,
+   "variations": [
+    "music_fight"
+   ],
+   "priority": 9,
+   "max_voices": 2,
+   "pitch_jitter": 0.0,
+   "duration_s": 26.1,
+   "hook": "startFight() (recomeca do inicio a cada luta e revanche)",
+   "loop_start_s": 0.249977,
+   "loop_end_s": 25.849977,
+   "loop_length_samples": 564480,
+   "loop_start_sample": 5512
+  },
+  {
+   "id": "music_fight_tension",
+   "file": "music/music_fight_tension.mp3",
+   "event": "music/fight_tension",
+   "bus": "music",
+   "volume": 0.3,
+   "loop": true,
+   "variations": [
+    "music_fight_tension"
+   ],
+   "priority": 9,
+   "max_voices": 2,
+   "pitch_jitter": 0.0,
+   "duration_s": 26.1,
+   "hook": "algum camarao com 1 concha: crossfade sincronizado a partir de music_fight",
+   "loop_start_s": 0.249977,
+   "loop_end_s": 25.849977,
+   "loop_length_samples": 564480,
+   "loop_start_sample": 5512
+  },
+  {
+   "id": "stinger_win",
+   "file": "music/stinger_win.mp3",
+   "event": "music/stinger_win",
+   "bus": "music",
+   "volume": 0.45,
+   "loop": false,
+   "variations": [
+    "stinger_win"
+   ],
+   "priority": 9,
+   "max_voices": 1,
+   "pitch_jitter": 0.0,
+   "duration_s": 1.89,
+   "hook": "endFight(): iWon = true (musica da luta sai em 0,3 s)"
+  },
+  {
+   "id": "stinger_lose",
+   "file": "music/stinger_lose.mp3",
+   "event": "music/stinger_lose",
+   "bus": "music",
+   "volume": 0.45,
+   "loop": false,
+   "variations": [
+    "stinger_lose"
+   ],
+   "priority": 9,
+   "max_voices": 1,
+   "pitch_jitter": 0.0,
+   "duration_s": 1.643,
+   "hook": "endFight(): iWon = false (musica da luta sai em 0,3 s)"
+  }
+ ]
+}

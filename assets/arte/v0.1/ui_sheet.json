@@ -1,0 +1,215 @@
+{
+  "versao": "0.1",
+  "imagem": "ui_sheet.png",
+  "itens": [
+    {
+      "name": "botao_fraco_normal",
+      "x": 0,
+      "y": 0,
+      "w": 56,
+      "h": 60
+    },
+    {
+      "name": "botao_fraco_pressionado",
+      "x": 56,
+      "y": 0,
+      "w": 56,
+      "h": 60
+    },
+    {
+      "name": "botao_fraco_travado",
+      "x": 112,
+      "y": 0,
+      "w": 56,
+      "h": 60
+    },
+    {
+      "name": "botao_fraco_apagado",
+      "x": 168,
+      "y": 0,
+      "w": 56,
+      "h": 60
+    },
+    {
+      "name": "botao_bloqueio_normal",
+      "x": 0,
+      "y": 60,
+      "w": 56,
+      "h": 60
+    },
+    {
+      "name": "botao_bloqueio_pressionado",
+      "x": 56,
+      "y": 60,
+      "w": 56,
+      "h": 60
+    },
+    {
+      "name": "botao_bloqueio_travado",
+      "x": 112,
+      "y": 60,
+      "w": 56,
+      "h": 60
+    },
+    {
+      "name": "botao_bloqueio_apagado",
+      "x": 168,
+      "y": 60,
+      "w": 56,
+      "h": 60
+    },
+    {
+      "name": "botao_forte_normal",
+      "x": 0,
+      "y": 120,
+      "w": 56,
+      "h": 60
+    },
+    {
+      "name": "botao_forte_pressionado",
+      "x": 56,
+      "y": 120,
+      "w": 56,
+      "h": 60
+    },
+    {
+      "name": "botao_forte_travado",
+      "x": 112,
+      "y": 120,
+      "w": 56,
+      "h": 60
+    },
+    {
+      "name": "botao_forte_apagado",
+      "x": 168,
+      "y": 120,
+      "w": 56,
+      "h": 60
+    },
+    {
+      "name": "concha_cheia",
+      "x": 0,
+      "y": 180,
+      "w": 12,
+      "h": 12
+    },
+    {
+      "name": "concha_vazia",
+      "x": 14,
+      "y": 180,
+      "w": 12,
+      "h": 12
+    },
+    {
+      "name": "escolheu_nao",
+      "x": 28,
+      "y": 180,
+      "w": 14,
+      "h": 14
+    },
+    {
+      "name": "escolheu_sim",
+      "x": 44,
+      "y": 180,
+      "w": 14,
+      "h": 14
+    },
+    {
+      "name": "marcador_chao_p1",
+      "x": 60,
+      "y": 180,
+      "w": 32,
+      "h": 7
+    },
+    {
+      "name": "marcador_chao_p2",
+      "x": 94,
+      "y": 180,
+      "w": 32,
+      "h": 7
+    },
+    {
+      "name": "radio_grade_tile",
+      "x": 128,
+      "y": 180,
+      "w": 8,
+      "h": 8
+    },
+    {
+      "name": "placa_vida",
+      "x": 0,
+      "y": 200,
+      "w": 72,
+      "h": 18,
+      "nota": "5 conchas de 12x12 com 1 px de vao, a partir de (5,3)"
+    },
+    {
+      "name": "radio_dial",
+      "x": 0,
+      "y": 222,
+      "w": 168,
+      "h": 12,
+      "nota": "barra do cronometro: preencher o miolo (x 3..164, y 5..8) com sky5 #FFC45C esvaziando das pontas para o centro"
+    }
+  ],
+  "botoes": {
+    "ordem_na_tela": [
+      "fraco",
+      "bloqueio",
+      "forte"
+    ],
+    "celula": {
+      "w": 56,
+      "h": 60
+    },
+    "estados": {
+      "normal": "aguardando escolha",
+      "pressionado": "dedo encostado (face desce 3 px)",
+      "travado": "escolha feita: face baixa + aro creme",
+      "apagado": "os outros dois depois da escolha, e fora da fase de escolha"
+    },
+    "zona_de_toque": "a celula inteira (56x60) ou maior; o desenho nao precisa coincidir com a zona",
+    "forma": {
+      "fraco": "redondo",
+      "bloqueio": "escudo",
+      "forte": "losango"
+    }
+  },
+  "painel_radio": {
+    "cor_fundo": "#2A1431",
+    "tile": "radio_grade_tile",
+    "altura_logica": 90
+  },
+  "cores_texto_engine": {
+    "locutor": "#FFC45C",
+    "texto_claro": "#FFEBD0",
+    "fundo_placas": "#2A1431"
+  },
+  "paleta": [
+    "#000000",
+    "#2A1431",
+    "#FFE15A",
+    "#FFF6B8",
+    "#C9881C",
+    "#5FB3FF",
+    "#C2E6FF",
+    "#2E63C4",
+    "#FF5A4E",
+    "#FFB09A",
+    "#A82638",
+    "#5B4566",
+    "#3E2A48",
+    "#FFEBD0",
+    "#FFB896",
+    "#D9774F",
+    "#C77A92",
+    "#FFC45C",
+    "#FF6B3D",
+    "#3FB0F5",
+    "#38C6B2",
+    "#1E8F86",
+    "#0A222C",
+    "#3A1D4F",
+    "#6E2A63"
+  ]
+}

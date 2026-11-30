@@ -1,0 +1,44 @@
+{
+  "versao": "0.1",
+  "imagem": "ringue_balde.png",
+  "w": 180,
+  "h": 320,
+  "opaco": true,
+  "chao_y": 286,
+  "lutadores_x": [
+    52,
+    128
+  ],
+  "ancoragem": "embaixo: a linha y=319 encosta no topo do painel do radio; o topo (ceu) e cortado conforme a altura do aparelho",
+  "linhas_importantes": {
+    "horizonte": 178,
+    "borda_de_tras_topo": 206,
+    "chao_areia_topo": 266,
+    "borda_da_frente": 302,
+    "alca_topo": 46
+  },
+  "zona_da_hud_no_ceu": "linhas 20 a 110 (placas de vida e faixa do locutor)",
+  "paleta": [
+    "#2A1431",
+    "#3A1D4F",
+    "#6E2A63",
+    "#B8435E",
+    "#F2804A",
+    "#FFC45C",
+    "#FFF1B8",
+    "#123F52",
+    "#1C5C6E",
+    "#9BF2E2",
+    "#38C6B2",
+    "#1E8F86",
+    "#0A222C",
+    "#12323E",
+    "#F2CF92",
+    "#C99A62",
+    "#DE4A38",
+    "#9E2C36",
+    "#FFFFFF",
+    "#A39CB8",
+    "#FFEBD0"
+  ]
+}

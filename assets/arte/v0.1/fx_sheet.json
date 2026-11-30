@@ -1,0 +1,130 @@
+{
+  "versao": "0.1",
+  "imagem": "fx_sheet.png",
+  "pivo": "centro de cada quadro",
+  "quadros": [
+    {
+      "name": "impacto_1",
+      "anim": "impacto",
+      "x": 0,
+      "y": 0,
+      "w": 32,
+      "h": 32
+    },
+    {
+      "name": "impacto_2",
+      "anim": "impacto",
+      "x": 32,
+      "y": 0,
+      "w": 32,
+      "h": 32
+    },
+    {
+      "name": "impacto_3",
+      "anim": "impacto",
+      "x": 64,
+      "y": 0,
+      "w": 32,
+      "h": 32
+    },
+    {
+      "name": "bloqueio_1",
+      "anim": "bloqueio",
+      "x": 96,
+      "y": 0,
+      "w": 32,
+      "h": 32
+    },
+    {
+      "name": "bloqueio_2",
+      "anim": "bloqueio",
+      "x": 128,
+      "y": 0,
+      "w": 32,
+      "h": 32
+    },
+    {
+      "name": "bolha_1",
+      "anim": "bolha",
+      "x": 0,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    {
+      "name": "bolha_2",
+      "anim": "bolha",
+      "x": 16,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    {
+      "name": "estrela_1",
+      "anim": "estrela",
+      "x": 32,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    {
+      "name": "estrela_2",
+      "anim": "estrela",
+      "x": 48,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    }
+  ],
+  "animacoes": {
+    "impacto": {
+      "quadros": [
+        "impacto_1",
+        "impacto_2",
+        "impacto_3"
+      ],
+      "fps": 20,
+      "loop": false,
+      "uso": "no ponto de contato da luva; no soco fraco tocar so ate o quadro 2 e em escala 1; no forte, os 3"
+    },
+    "bloqueio": {
+      "quadros": [
+        "bloqueio_1",
+        "bloqueio_2"
+      ],
+      "fps": 15,
+      "loop": false,
+      "uso": "na frente da luva de quem bloqueia; o arco aponta para o atacante (desenhado para atacante a direita; espelhar com o mundo)"
+    },
+    "bolha": {
+      "quadros": [
+        "bolha_1",
+        "bolha_2"
+      ],
+      "fps": 4,
+      "loop": true,
+      "uso": "particula: sobe 1 px a cada 2 quadros de jogo, some em 0,6 s"
+    },
+    "estrela": {
+      "quadros": [
+        "estrela_1",
+        "estrela_2"
+      ],
+      "fps": 8,
+      "loop": true,
+      "uso": "nocaute e soco forte: 2 a 3 estrelas girando sobre a cabeca (ancora 'head')"
+    }
+  },
+  "paleta": [
+    "#000000",
+    "#2A1431",
+    "#FFFFFF",
+    "#FFF1B8",
+    "#FFC45C",
+    "#F2804A",
+    "#8FF0E6",
+    "#5FB3FF",
+    "#2E63C4",
+    "#FFEBD0"
+  ]
+}
