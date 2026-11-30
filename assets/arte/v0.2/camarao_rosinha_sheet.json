@@ -1,0 +1,358 @@
+{
+  "versao": "0.2",
+  "personagem": "rosinha",
+  "nome": "Rosinha Casca Grossa",
+  "imagem": "camarao_rosinha_sheet.png",
+  "imagem_p2": "camarao_rosinha_sheet_p2.png",
+  "celula": {
+    "w": 64,
+    "h": 64
+  },
+  "grade": {
+    "colunas": 5,
+    "linhas": 2
+  },
+  "virado_para": "direita",
+  "pivo": {
+    "x": 32,
+    "y": 63,
+    "nota": "coordenadas de borda de pixel: x=32 e o centro da celula, entre os pes; y=63 e a base da sola (linha 62). O contorno da sola (linha 63) afunda 1 px na areia. Espelhar a celula inteira mantem o pivo."
+  },
+  "desenhar": "x_tela = (mundo_x - 32) * escala ; y_tela = (chao_y - 63) * escala ; flip horizontal para quem olha para a esquerda",
+  "estados": {
+    "parado": {
+      "quadros": [
+        0,
+        1
+      ],
+      "loop": true,
+      "fps": 2.5,
+      "nota": "gingado: o quadro 2 dobra os joelhos e balanca 1 px"
+    },
+    "soco_fraco": {
+      "quadros": [
+        2,
+        3
+      ],
+      "loop": false,
+      "fps": 10,
+      "hold_last": true
+    },
+    "soco_forte": {
+      "quadros": [
+        4,
+        5,
+        6
+      ],
+      "loop": false,
+      "fps": 8,
+      "hold_last": true
+    },
+    "bloqueio": {
+      "quadros": [
+        7
+      ],
+      "loop": false,
+      "fps": 0,
+      "hold_last": true
+    },
+    "tomar_golpe": {
+      "quadros": [
+        8
+      ],
+      "loop": false,
+      "fps": 0,
+      "hold_last": true
+    },
+    "nocaute": {
+      "quadros": [
+        9
+      ],
+      "loop": false,
+      "fps": 0,
+      "hold_last": true
+    }
+  },
+  "quadros": [
+    {
+      "i": 0,
+      "name": "parado_1",
+      "state": "parado",
+      "x": 0,
+      "y": 0,
+      "w": 64,
+      "h": 64,
+      "duration_ms": 400,
+      "anchors": {
+        "head": [
+          36,
+          23
+        ],
+        "glove_front": [
+          43,
+          33
+        ],
+        "glove_back": [
+          41,
+          35
+        ]
+      }
+    },
+    {
+      "i": 1,
+      "name": "parado_2",
+      "state": "parado",
+      "x": 64,
+      "y": 0,
+      "w": 64,
+      "h": 64,
+      "duration_ms": 400,
+      "anchors": {
+        "head": [
+          37,
+          25
+        ],
+        "glove_front": [
+          44,
+          36
+        ],
+        "glove_back": [
+          42,
+          38
+        ]
+      }
+    },
+    {
+      "i": 2,
+      "name": "fraco_antecipa",
+      "state": "soco_fraco",
+      "x": 128,
+      "y": 0,
+      "w": 64,
+      "h": 64,
+      "duration_ms": 70,
+      "anchors": {
+        "head": [
+          33,
+          24
+        ],
+        "glove_front": [
+          37,
+          37
+        ],
+        "glove_back": [
+          37,
+          36
+        ]
+      }
+    },
+    {
+      "i": 3,
+      "name": "fraco_golpe",
+      "state": "soco_fraco",
+      "x": 192,
+      "y": 0,
+      "w": 64,
+      "h": 64,
+      "duration_ms": 180,
+      "anchors": {
+        "head": [
+          39,
+          23
+        ],
+        "glove_front": [
+          52,
+          34
+        ],
+        "glove_back": [
+          44,
+          34
+        ]
+      }
+    },
+    {
+      "i": 4,
+      "name": "forte_antecipa",
+      "state": "soco_forte",
+      "x": 256,
+      "y": 0,
+      "w": 64,
+      "h": 64,
+      "duration_ms": 220,
+      "anchors": {
+        "head": [
+          30,
+          25
+        ],
+        "glove_front": [
+          36,
+          37
+        ],
+        "glove_back": [
+          17,
+          25
+        ]
+      }
+    },
+    {
+      "i": 5,
+      "name": "forte_golpe",
+      "state": "soco_forte",
+      "x": 0,
+      "y": 64,
+      "w": 64,
+      "h": 64,
+      "duration_ms": 110,
+      "anchors": {
+        "head": [
+          42,
+          23
+        ],
+        "glove_front": [
+          43,
+          42
+        ],
+        "glove_back": [
+          53,
+          23
+        ]
+      }
+    },
+    {
+      "i": 6,
+      "name": "forte_segura",
+      "state": "soco_forte",
+      "x": 64,
+      "y": 64,
+      "w": 64,
+      "h": 64,
+      "duration_ms": 200,
+      "anchors": {
+        "head": [
+          43,
+          23
+        ],
+        "glove_front": [
+          45,
+          30
+        ],
+        "glove_back": [
+          52,
+          42
+        ]
+      }
+    },
+    {
+      "i": 7,
+      "name": "bloqueio",
+      "state": "bloqueio",
+      "x": 128,
+      "y": 64,
+      "w": 64,
+      "h": 64,
+      "duration_ms": 0,
+      "anchors": {
+        "head": [
+          32,
+          26
+        ],
+        "glove_front": [
+          40,
+          31
+        ],
+        "glove_back": [
+          40,
+          41
+        ]
+      }
+    },
+    {
+      "i": 8,
+      "name": "tomar_golpe",
+      "state": "tomar_golpe",
+      "x": 192,
+      "y": 64,
+      "w": 64,
+      "h": 64,
+      "duration_ms": 0,
+      "anchors": {
+        "head": [
+          29,
+          24
+        ],
+        "glove_front": [
+          36,
+          46
+        ],
+        "glove_back": [
+          17,
+          40
+        ]
+      }
+    },
+    {
+      "i": 9,
+      "name": "nocaute",
+      "state": "nocaute",
+      "x": 256,
+      "y": 64,
+      "w": 64,
+      "h": 64,
+      "duration_ms": 0,
+      "anchors": {
+        "head": [
+          32,
+          28
+        ],
+        "glove_front": [
+          37,
+          53
+        ],
+        "glove_back": [
+          24,
+          52
+        ]
+      }
+    }
+  ],
+  "paleta_indices": {
+    "0": "transparente",
+    "1": "contorno",
+    "2": "corpo_sombra",
+    "3": "corpo_base",
+    "4": "ventre (tambem bigode do Bigodao)",
+    "5": "luva_base",
+    "6": "luva_sombra (tambem oculos da Dona Pistola)",
+    "7": "calcao_e_botas",
+    "8": "luva_brilho_ou_padrao"
+  },
+  "paleta_p1": [
+    "transparente",
+    "#2A1431",
+    "#86234C",
+    "#D0457A",
+    "#FFE3EE",
+    "#FFE86E",
+    "#D99A1F",
+    "#6FD49A",
+    "#FFFBE0"
+  ],
+  "paleta_p2": [
+    "transparente",
+    "#2A1431",
+    "#175A55",
+    "#2E8F84",
+    "#E2FFF8",
+    "#FFE86E",
+    "#D99A1F",
+    "#FF9AC0",
+    "#FFFBE0"
+  ],
+  "uso_p2": "so quando os dois jogadores escolhem o mesmo personagem: o convidado (ou o computador) recebe a P2",
+  "filtro": "nearest, sem mipmap, escala inteira",
+  "efeitos_da_engine": {
+    "flash_ao_tomar_golpe": "trocar todos os indices 1..8 por #FFFFFF por 2-3 quadros de jogo",
+    "esticar_no_forte_golpe": "escala x 1.10 por 2 quadros de jogo, ancorado no pivo",
+    "voo_do_nocaute": "rotacao + arco por tween a partir do quadro 'nocaute'"
+  }
+}
