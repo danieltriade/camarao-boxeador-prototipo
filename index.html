@@ -6,8 +6,7 @@
 <meta name="theme-color" content="#0E1A2B">
 <link rel="icon" href="data:,">
 <title>Camarão Boxeador - protótipo v0.1</title>
-<!-- PeerJS 1.5.4, licença MIT, Copyright (c) 2013 Michelle Bu and Eric Zhang. Carregado com verificação de integridade (SRI). -->
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" integrity="sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; background: #0E1A2B; color: #FFF1D6; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; overscroll-behavior: none; }
@@ -424,8 +423,8 @@ function cpuPick() {
 // ---------- Rede (PeerJS, WebRTC P2P) ----------
 const PEER_PREFIX = 'camarao-proto-v01-';
 // Config WebRTC (trocar aqui). STUN publico do Google funciona sem cadastro.
-// TURN de TESTE: conta gratuita da Metered (Open Relay). NAO serve para producao (cota gratuita, sem garantia).
-// Revogar a credencial no painel da Metered depois do teste.
+// TURN de TESTE: preencher com as credenciais gratuitas da Metered (Open Relay, https://metered.ca/tools/openrelay/)
+// e descomentar o bloco. NAO serve para producao (cota gratuita, sem garantia).
 const ICE_SERVERS = [
   { urls: 'stun:stun.l.google.com:19302' },
   { urls: 'stun:stun.relay.metered.ca:80' },
