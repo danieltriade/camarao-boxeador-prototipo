@@ -423,6 +423,18 @@ function cpuPick() {
 
 // ---------- Rede (PeerJS, WebRTC P2P) ----------
 const PEER_PREFIX = 'camarao-proto-v01-';
+// Config WebRTC (trocar aqui). STUN publico do Google funciona sem cadastro.
+// TURN de TESTE: conta gratuita da Metered (Open Relay). NAO serve para producao (cota gratuita, sem garantia).
+// Revogar a credencial no painel da Metered depois do teste.
+const ICE_SERVERS = [
+  { urls: 'stun:stun.l.google.com:19302' },
+  { urls: 'stun:stun.relay.metered.ca:80' },
+  { urls: 'turn:global.relay.metered.ca:80', username: '4a400191207e2d64f767c61a', credential: 'fMMRhxDuXu24PzJe' },
+  { urls: 'turn:global.relay.metered.ca:80?transport=tcp', username: '4a400191207e2d64f767c61a', credential: 'fMMRhxDuXu24PzJe' },
+  { urls: 'turn:global.relay.metered.ca:443', username: '4a400191207e2d64f767c61a', credential: 'fMMRhxDuXu24PzJe' },
+  { urls: 'turns:global.relay.metered.ca:443?transport=tcp', username: '4a400191207e2d64f767c61a', credential: 'fMMRhxDuXu24PzJe' },
+];
+const PEER_CFG = { debug: 0, config: { iceServers: ICE_SERVERS } };
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 let NET = null;      // { peer, conn, role, code, lastMsg, hb }
 let NR = {};         // estado de rede por rodada
@@ -441,7 +453,7 @@ function hostRoom(tries) {
   netClose();
   const code = genCode();
   netMsg('Criando sala...');
-  const peer = new Peer(PEER_PREFIX + code, { debug: 0 });
+  const peer = new Peer(PEER_PREFIX + code, PEER_CFG);
   NET = { peer, conn: null, role: 'host', code, lastMsg: now() };
   peer.on('open', () => {
     $('#lobbychoose').style.display = 'none'; $('#lobbyhost').style.display = 'block';
@@ -460,11 +472,11 @@ function joinRoom() {
   if (code.length !== 4) { netMsg('O código tem 4 letras ou números.', true); return; }
   netClose();
   netMsg('Conectando na sala ' + code + '...');
-  const peer = new Peer({ debug: 0 });
+  const peer = new Peer(PEER_CFG);
   NET = { peer, conn: null, role: 'guest', code, lastMsg: now() };
   peer.on('open', () => { setupConn(peer.connect(PEER_PREFIX + code, { reliable: true })); });
   peer.on('error', e => netFail(e));
-  setTimeout(() => { if (NET && NET.role === 'guest' && !NET.open && G.phase === 'menu') netMsg('Não consegui conectar. Confira o código e se o amigo ainda está na tela da sala.', true); }, 12000);
+  setTimeout(() => { if (NET && NET.role === 'guest' && !NET.open && G.phase === 'menu') netMsg('Não consegui conectar. Confira o código e se o amigo ainda está na tela da sala. Algumas redes (4G, Wi-Fi de empresa) bloqueiam a conexão direta: tente os dois no mesmo Wi-Fi.', true); }, 12000);
 }
 function netFail(e) {
   const map = { 'peer-unavailable': 'Sala não encontrada. Confira o código.', network: 'Sem conexão com o servidor de salas.', 'server-error': 'O servidor de salas não respondeu.',
