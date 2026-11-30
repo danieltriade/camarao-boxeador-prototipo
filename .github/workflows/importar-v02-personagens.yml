@@ -1,0 +1,39 @@
+# Workflow de uso único: traz para o repositório os sheets v0.2 dos 4 camarões (binários) e o index.html
+# com a escolha de personagem. Confere o SHA-256 do pacote e que index.html/README.md não mudaram desde
+# ed18799 (para não sobrescrever commits de outras conversas). Removido logo depois pelo próximo commit.
+name: importar-v02-personagens
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/importar-v02-personagens.yml']
+permissions:
+  contents: write
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Conferir base, baixar e conferir o pacote
+        env:
+          URL: "https://plnctlcdktxkknlztgcc.supabase.co/storage/v1/object/sign/agent-handoffs/e6a17a21-7c1f-4832-b5d3-af7249aea429/66ed7275-b822-421b-a513-53eb9b363fc5/site-v02-personagens.tar?token=eyJraWQiOiJiZjQ1MDhkOS0zMWRkLTRiY2EtYmE0ZS1jYWZkYWNlMmI1NGIiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJhZ2VudC1oYW5kb2Zmcy9lNmExN2EyMS03YzFmLTQ4MzItYjVkMy1hZjcyNDlhZWE0MjkvNjZlZDcyNzUtYjgyMi00MjFiLWE1MTMtNTNlYjliMzYzZmM1L3NpdGUtdjAyLXBlcnNvbmFnZW5zLnRhciIsInNjb3BlIjoiZG93bmxvYWQiLCJpYXQiOjE3OTYwNzI2MTIsImV4cCI6MTc5NjE1OTAxMn0.dArBFwNsigFl1lnK-orMIQ0VWwGy3Je0ze6wxnUPDZc"
+          SHA: "450cd065e1f211fab7d253e2b66fce0e2322bf312a6a2a33574fb04524812afd"
+        run: |
+          test "$(git rev-parse HEAD:index.html)" = "6310352b28fd2380bd1ce831ab619d2f4fd6886b"
+          test "$(git rev-parse HEAD:README.md)" = "c6bd0ad9586fe461b9336ffa48b5da0b24d9d0c7"
+          curl -fsSL "$URL" -o /tmp/site.tar
+          echo "$SHA  /tmp/site.tar" | sha256sum -c -
+          tar -tf /tmp/site.tar
+          tar -xf /tmp/site.tar index.html README.md assets/arte/v0.2
+          git status --short
+      - name: Commitar como danieltriade (noreply)
+        env:
+          GIT_AUTHOR_NAME: danieltriade
+          GIT_AUTHOR_EMAIL: 346521101+danieltriade@users.noreply.github.com
+          GIT_COMMITTER_NAME: danieltriade
+          GIT_COMMITTER_EMAIL: 346521101+danieltriade@users.noreply.github.com
+        run: |
+          git add -- assets/arte/v0.2
+          git commit -m "feat(assets): adicionar os 4 camaroes com pernas da arte v0.2" -m "Sheets P1 e P2 com JSON de Coral (padrao), Rosinha, Bigodao e Dona Pistola, mais o lineup.png, sem alteracoes em relacao a base do estudio (Diretor de Arte v0.4, secao 9). Celula 64x64, pivo (32, 63)." -m "Co-Authored-By: Volund OS <287815646+volundos[bot]@users.noreply.github.com>"
+          git add -- index.html README.md
+          git commit -m "feat: escolha do camarao e oponentes com corpo proprio" -m "CHAR_SHEETS_V02 com os 4 ids. Contra o computador cada rival usa o proprio corpo. Seletor no menu com o quadro parado e o nome (padrao Coral, salvo no aparelho em camarao_v02_char). No online cada lado manda o id na entrada (hello/ready); com o mesmo personagem, quem entrou na sala usa a paleta _p2 (contra o computador, o rival). Avanco do golpe calculado pela extensao real dos quadros para a luva encostar sem atravessar corpos de tamanhos diferentes. CSV ganha my_char, p1_char, p2_char, p1_pal e p2_pal no fim, sem mudar as colunas antigas. Regras e tempos iguais para todos." -m "Co-Authored-By: Volund OS <287815646+volundos[bot]@users.noreply.github.com>"
+          git push origin HEAD:main
