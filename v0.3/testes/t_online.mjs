@@ -3,6 +3,7 @@
 // Uso: node t_online.mjs URL_DA_BUILD PASTA_DE_PRINTS
 import { launch, page, sleep } from './cdp.mjs';
 import fs from 'node:fs';
+import { WATCH } from './vigia_v04.mjs';
 const BASE = process.argv[2], OUT = process.argv[3];
 fs.mkdirSync(OUT, { recursive: true });
 const C = 'window.__camarao';
@@ -50,6 +51,7 @@ try {
   await h.waitFor(`${C}.G.phase==='choose'`, 25000); await g.waitFor(`${C}.G.phase==='choose'`, 10000);
   R.names = { host: await h.eval(`${C}.G.P.map(p=>p.name)`), guest: await g.eval(`${C}.G.P.map(p=>p.name)`) };
   R.skins = { host: await h.eval(`${C}.SKIN.map(s=>[s.sh.id,s.pal])`), guest: await g.eval(`${C}.SKIN.map(s=>[s.sh.id,s.pal])`) };
+  await h.eval(WATCH); await g.eval(WATCH);
   R.stake = { host: await h.eval(`${C}.G.stake`), guest: await g.eval(`${C}.G.stake`) };
   const plan = [['forte', 'bloqueio'], ['fraco', 'forte'], ['bloqueio', 'fraco'], ['forte', 'forte'], ['fraco', null], ['forte', 'bloqueio'], ['forte', 'bloqueio']];
   for (let r = 0; r < plan.length; r++) {
@@ -69,6 +71,8 @@ try {
   await h.shot(`${OUT}/online_resultado_anfitriao.png`); await g.shot(`${OUT}/online_resultado_convidado.png`);
   R.result_text = { host: await h.eval(`document.querySelector('#result').innerText.replace(/\\n+/g,' | ')`), guest: await g.eval(`document.querySelector('#result').innerText.replace(/\\n+/g,' | ')`) };
   R.hist = { host: await h.eval(`${C}.HIST[0]`), guest: await g.eval(`${C}.HIST[0]`) };
+  const W = `(() => { const W = window.__v04, A = window.__camarao.A.log; return { viol: W.viol.length, ono: W.ono, blocked: A.filter(e => e.k === 'blocked').length }; })()`;
+  R.v04 = { host: await h.eval(W), guest: await g.eval(W) };
   // revanche e queda do convidado no meio da luta: interrompida para o anfitrião
   await h.tapSel('#result [data-act=rematch]');
   await h.waitFor(`${C}.G.phase==='choose'`, 15000); await g.waitFor(`${C}.G.phase==='choose'`, 15000);

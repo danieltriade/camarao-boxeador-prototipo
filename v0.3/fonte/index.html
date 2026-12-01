@@ -33,6 +33,8 @@
   /* ---------- LUTA (igual à v0.2, com as fontes do pacote) ---------- */
   #ann { left: 50%; transform: translateX(-50%); max-width: calc(var(--u) * 172); padding: calc(var(--u) * 4) calc(var(--u) * 8) calc(var(--u) * 3); background: var(--ink); border: var(--u) solid var(--bk); border-bottom-color: var(--bksh); color: var(--sky5); text-shadow: var(--u) var(--u) 0 var(--sky3); font-family: 'Silkscreen'; font-weight: 700; font-size: calc(var(--u) * 8); line-height: calc(var(--u) * 9); text-transform: uppercase; text-align: center; white-space: normal; display: none; pointer-events: none; width: max-content; z-index: 4; }
   #ann.show { display: block; }
+  /* v0.4: o locutor é o rádio desenhado no canvas; o #ann continua no DOM só para leitor de tela e testes */
+  #ann { clip-path: inset(50%); opacity: 0; }
   #ann::before, #ann::after { content: ""; position: absolute; top: calc(var(--u) * 2); width: var(--u); height: var(--u); background: var(--bkhi); box-shadow: 0 calc(var(--u) * 10) 0 var(--bkhi); }
   #ann::before { left: calc(var(--u) * 2); } #ann::after { right: calc(var(--u) * 2); }
   #ann.pop { animation: pop .22s steps(3, end); }
@@ -302,10 +304,14 @@ function logoImg(v, st) {
   return `<img class="logoimg" src="${LOGO}logo_${id}_${v}_${sc}.png" alt="${tx('menu_game_name')}" width="${w}" height="${h}" draggable="false" style="width:calc(var(--u)*${w});height:calc(var(--u)*${h});${st || ''}">`;
 }
 const CHAR_SHEETS_V02 = ['padrao', 'rosinha', 'bigodao', 'pistola'];
+// Escala dos corpos na luta (inteira, para manter o pixel exato). Ponto único para o elenco redesenhado (maior) do Diretor de Arte.
+const CHAR_SCALE = 1;
 const CHAR_IDS = ['padrao', 'rosinha', 'bigodao', 'pistola'];
 const validChar = id => CHAR_IDS.includes(id) ? id : 'padrao';
 const SHEET_FALLBACK = ART + 'camarao_sheet.json';
-const sheetPath = id => CHAR_SHEETS_V02.includes(id) ? `assets/arte/v0.2/camarao_${id}_sheet.json` : SHEET_FALLBACK;
+// v0.4 (DEC-011): sheets com o quadro 10 forte_antecipa_2; quadros 0-9 iguais aos do v0.2
+const EXTRAS = 'assets/arte/v0.4-extras/';
+const sheetPath = id => CHAR_SHEETS_V02.includes(id) ? `${EXTRAS}camarao_${id}_sheet.json` : SHEET_FALLBACK;
 
 // =====================================================================
 // ARMAZENAMENTO: camada única (troca para o Preferences do Capacitor sem mexer nas telas). GD 2.7
@@ -631,7 +637,9 @@ const G = { mode: null, role: 'solo', me: 0, cpu: null, room: '', phase: 'menu',
 function mkP() { return { name: '', hp: MAX_HP, choice: null, tDecide: null, ready: false }; }
 const opp = () => 1 - G.me;
 const F = [mkF(0), mkF(1)];
-function mkF(i) { return { i, pose: 'idle', poseT: 0, push: 0, lunge: 0, lungeMax: 0, lungeAt: 0, flash: 0, ko: null }; }
+function mkF(i) { return { i, pose: 'idle', poseT: 0, push: 0, lunge: 0, lungeMax: 0, lungeAt: 0, flash: 0, ko: null, face: 'neutro', faceUntil: 0 }; }
+// Retrato do placar (nota v0.4): feliz/dor/convencido voltam para neutro depois de 0,8 s, menos no fim da luta
+function setFace(i, face, hold) { const f = F[i]; f.face = face; f.faceUntil = (!hold && /^(feliz|dor|convencido)$/.test(face)) ? now() + 800 : 0; }
 let fx = [], shake = { amp: 0, until: 0, dur: 1 }, freezeUntil = 0, lastFlashes = [], screenFlash = 0;
 const inFight = () => ['intro', 'choose', 'count', 'resolve'].includes(G.phase);
 function setStageMode(m) { $('#stage').dataset.m = m; }
@@ -683,7 +691,7 @@ function startRound(n) {
   G.P.forEach(p => { p.choice = null; p.tDecide = null; p.ready = false; });
   G.oppWasReady = false;
   $$('.mv').forEach(b => b.classList.remove('sel'));
-  F.forEach(f => { if (!f.ko) { f.pose = 'idle'; f.poseT = 0; f.lungeMax = 0; } });
+  F.forEach((f, i) => { if (!f.ko) { f.pose = 'idle'; f.poseT = 0; f.lungeMax = 0; setFace(i, 'neutro'); } });
   play('fight/turn_open');
   setButtons('on');
   const T = G.mode === 'tut' ? TUT.timerMs : Number(S.timer) * 1000;
@@ -781,7 +789,7 @@ function endFight(winner) {
   const secs = ((now() - G.fight.start) / 1000);
   logRow({ record_type: 'luta', fight_id: G.fight.id, winner: winner === 0 ? 'p1' : 'p2', fight_seconds: secs.toFixed(1), rounds: G.round,
     rematch_streak: G.session.streak, sudden_death: G.sudden ? 1 : 0, end_reason: 'nocaute', stake: G.stake });
-  F[winner].pose = 'win'; F[winner].poseT = 0;
+  F[winner].pose = 'win'; F[winner].poseT = 0; setFace(winner, 'feliz', true);
   const iWon = winner === G.me;
   recordFight(iWon ? 'vitoria' : 'derrota', secs);
   stopMusic(0.3); playMusic(iWon ? 'stinger_win' : 'stinger_lose', 0.02);
@@ -1205,7 +1213,7 @@ function connectionLost() {
 function leaveLost(where) { G.phase = 'resolve'; G.fight = null; G.after = where; endSession('desconexao'); }
 
 // ---------- Locutor ----------
-function say(s) { const a = $('#ann'); a.textContent = s; a.classList.toggle('show', !!s); a.classList.remove('pop'); void a.offsetWidth; if (s) a.classList.add('pop'); sayAudio(s); }
+function say(s) { const a = $('#ann'); a.textContent = s; a.classList.toggle('show', !!s); RADIO.text = s || ''; RADIO.at = now(); RADIO.talkMs = s ? clamp(250 + s.length * 45, 500, 1400) : 0; sayAudio(s); }
 function wait(s) { const w = $('#wait'); w.textContent = s; w.classList.toggle('show', !!s); }
 
 // =====================================================================
@@ -1247,16 +1255,23 @@ function loadSheet(id) {
     return Promise.all([loadImg(dir + j.imagem), j.imagem_p2 ? loadImg(dir + j.imagem_p2).catch(() => null) : Promise.resolve(null)]).then(([i1, i2]) => {
       const p2 = i2 || (j.paleta_p1 && j.paleta_p2 ? recolor(i1, j.paleta_p1, j.paleta_p2) : i1);
       const st = j.estados || {};
-      const frames = j.quadros.map(q => ({ x: q.x, y: q.y, w: q.w || j.celula.w, h: q.h || j.celula.h, ms: q.duration_ms, anchors: q.anchors || {}, state: q.state }));
+      const frames = j.quadros.map(q => ({ x: q.x, y: q.y, w: q.w || j.celula.w, h: q.h || j.celula.h, ms: q.duration_ms, anchors: q.anchors || {}, state: q.state, name: q.name || '' }));
       measureFrames(i1, frames, j.pivo.x);
       const seq = (name, alt) => { const s = st[name] || st[alt] || { quadros: [0] }; return { frames: s.quadros, fps: s.fps, loop: !!s.loop }; };
       return { id, src: p, cell: j.celula, pivot: { x: j.pivo.x, y: j.pivo.y }, frames,
         anim: { idle: seq('parado', 'idle'), fraco: seq('soco_fraco', 'fraco'), forte: seq('soco_forte', 'forte'), bloqueio: seq('bloqueio'), hit: seq('tomar_golpe', 'hit'), ko: seq('nocaute', 'ko') },
-        img: [i1, p2], white: [whiteOf(i1), whiteOf(p2)], sil: tintOf(i1, '#3A1D4F') };
+        img: [i1, p2], white: [whiteOf(i1), whiteOf(p2)], sil: tintOf(i1, '#3A1D4F'), face: null };
     });
   });
   return go(path).catch(e => { console.warn('sheet ' + id + ' indisponível, usando o da v0.1:', e.message); return path === SHEET_FALLBACK ? Promise.reject(e) : go(SHEET_FALLBACK); });
 }
+function loadFaces(id) {
+  const p = `${EXTRAS}expressoes_${id}.json`;
+  return loadJSON(p).then(j => Promise.all([loadImg(EXTRAS + j.imagem), loadImg(EXTRAS + j.imagem_p2)]).then(([a, b]) => {
+    const idx = {}; j.quadros.forEach(q => idx[q.name] = q); return { img: [a, b], idx };
+  })).catch(e => { console.warn('expressões ' + id + ' indisponíveis:', e.message); return null; });
+}
+const FACES = {};
 function assignSkins() {
   const c = G.chars || ['padrao', 'padrao'];
   const sh = c.map(id => SHEETS[id] || SHEETS.padrao);
@@ -1291,10 +1306,10 @@ function layout() {
   const at = (el, x, y) => { el.style.left = (x * u) + 'px'; el.style.top = (y * u) + 'px'; };
   $$('.mv').forEach((b, i) => at(b, 4 + i * 58, L.PT + 20));
   $$('.hint2').forEach((h, i) => at(h, 4 + i * 58, L.PT + 81));
-  const annY = Math.max(58 + L.ST, L.RT + 78) + (G.mode === 'tut' ? 30 : 0);
-  $('#ann').style.top = (annY * u) + 'px';
-  $('#wait').style.top = ((annY + 22) * u) + 'px';
-  at($('#sndbtn'), 22, 34 + L.ST); at($('#pause'), 144, 34 + L.ST);
+  const annY = Math.max(62 + L.ST, L.RT + 78) + (G.mode === 'tut' ? 30 : 0);
+  $('#ann').style.top = (annY * u) + 'px'; RADIO.y = annY;
+  $('#wait').style.top = ((annY + 34) * u) + 'px';
+  at($('#sndbtn'), 50, 34 + L.ST); at($('#pause'), 116, 34 + L.ST);
   ['#result', '#rating'].forEach(p => { $(p).style.height = (L.PT * u) + 'px'; });
   if (NAV.ready) NAV.relayout();
 }
@@ -1333,16 +1348,35 @@ function frameIndex(sh, pose, tms) {
   for (let k = 0; k < fr.length; k++) { if (tt < durs[k]) return fr[k]; tt -= durs[k]; }
   return fr[fr.length - 1];
 }
+function strikePos(sh, move) {
+  const fr = animSeq(sh, move).frames;
+  const k = fr.findIndex(n => /_golpe$/.test(sh.frames[n].name || ''));
+  return k >= 0 ? k : Math.min(1, fr.length - 1);
+}
+function strikeFrame(sh, move) { return animSeq(sh, move).frames[strikePos(sh, move)]; }
+// início do golpe = soma das antecipações (forte: 110 + 110 = 220 ms, igual ao v0.2)
 function strikeStart(sh, move) {
-  const a = animSeq(sh, move); if (a.frames.length < 2) return 0;
-  return a.frames.slice(0, -1).length >= 1 ? sh.frames[a.frames[0]].ms || 0 : 0;
+  const a = animSeq(sh, move), k = strikePos(sh, move);
+  let t = 0; for (let i = 0; i < k; i++) t += sh.frames[a.frames[i]].ms || 0;
+  return t;
 }
 function anchorScreen(i, key, frameNo) {
   const { sh } = skinOf(i), q = sh.frames[frameNo], an = q.anchors[key] || [sh.pivot.x, sh.pivot.y - sh.cell.h / 2];
-  return { x: screenX(i) + dirOf_(i) * (an[0] - sh.pivot.x), y: L.gy - sh.pivot.y + an[1] };
+  return { x: screenX(i) + dirOf_(i) * (an[0] - sh.pivot.x) * CHAR_SCALE, y: L.gy + (an[1] - sh.pivot.y) * CHAR_SCALE };
 }
 function addFx(kind, x, y, o) { fx.push(Object.assign({ kind, x: Math.round(x), y: Math.round(y), t: 0 }, o || {})); }
 function bubbles(x, y, n) { for (let k = 0; k < n; k++) addFx('bolha', x + (Math.random() * 16 - 8), y + (Math.random() * 6 - 3), { life: 600, ph: Math.random() * 500 }); }
+// Onomatopeias (pedido do Daniel, 01/12/2026): golpe que acertou -> animação. Golpes iguais: nenhuma.
+// Para trocar: mude o nome aqui. Procura primeiro no fx_onomatopeias_sheet (quando o Diretor de Arte entregar) e cai no PÁ! do fx_extras_sheet.
+const ONO_SHEET = /*@ONO*/false/*@*/; // a build liga quando assets/arte/v0.4-extras/fx_onomatopeias_sheet.json existir
+const ONOMATOPEIA = { fraco: 'pof', bloqueio: 'pa', forte: 'pow' };
+function onoAnim(key) {
+  if (J.ono && J.ono.animacoes[key]) return { an: J.ono.animacoes[key], img: IMG.ono, idx: J.onoIdx };
+  if (J.fxx && J.fxx.animacoes[key]) return { an: J.fxx.animacoes[key], img: IMG.fxx, idx: J.fxxIdx };
+  return J.fxx ? { an: J.fxx.animacoes.pa, img: IMG.fxx, idx: J.fxxIdx } : null;
+}
+// estrelinhas v0.4: sobre a âncora head de quem apanhou do forte (0,8 s); no nocaute até o fim
+function dizzy(i, life) { fx = fx.filter(p => !(p.kind === 'tonto' && p.follow === i)); addFx('tonto', 0, 0, { follow: i, life }); }
 function stars(i, n) { for (let k = 0; k < n; k++) addFx('estrela', 0, 0, { follow: i, ang: k * (Math.PI * 2 / n), life: 900 }); }
 
 function animateExchange(a, b, w, dmg, info) {
@@ -1355,13 +1389,14 @@ function animateExchange(a, b, w, dmg, info) {
     const other = mv[1 - i];
     if (w === 1 - i) return;
     const gapX = Math.abs(baseX(1) - baseX(0));
-    const tip = sh.frames[animSeq(sh, m).frames[Math.min(1, animSeq(sh, m).frames.length - 1)]].front;
+    const tip = sh.frames[strikeFrame(sh, m)].front * CHAR_SCALE;
     let target;
     if (attack(other) && w === null) target = gapX / 2 - tip + 1;
-    else { const osh = skinOf(1 - i).sh, of = osh.frames[animSeq(osh, other || 'idle').frames[0]]; target = gapX - tip - of.front + 1; }
+    else { const osh = skinOf(1 - i).sh, of = osh.frames[animSeq(osh, other || 'idle').frames[0]]; target = gapX - tip - of.front * CHAR_SCALE + 1; }
     f.lungeMax = clamp(Math.round(target), 0, 40);
     f.lungeAt = strikeStart(sh, m);
   });
+  [0, 1].forEach(i => setFace(i, 'bravo'));
   mv.forEach(m => { if (m === 'fraco') play('fight/swing_fraco'); if (m === 'forte') play('fight/swing_forte'); });
   const strongWin = w !== null && G.P[w].choice === 'forte';
   const I = (strongWin || (w === null && a === 'forte' && b === 'forte')) ? Math.max(150, strikeStart(skinOf(w === null ? 0 : w).sh, 'forte')) : 150;
@@ -1374,21 +1409,24 @@ function impact(a, b, w, dmg, info) {
     const fl = F[loser];
     fl.pose = 'hit'; fl.poseT = 0; fl.flash = strong ? 50 : 33; fl.push = strong ? 7 : 3; fl.lungeMax = 0;
     const wsh = skinOf(w).sh;
+    setFace(loser, 'dor'); setFace(w, mvW === 'bloqueio' ? 'convencido' : 'feliz');
     if (mvW === 'bloqueio') {
       F[w].push = 3;
       const fb = animSeq(wsh, 'bloqueio').frames[0], g = anchorScreen(w, 'glove_front', fb);
       addFx('bloqueio', g.x + dirOf_(w) * 6, g.y, { flip: dirOf_(w) < 0 });
+      if (mvL === 'fraco') addFx('ono', g.x + dirOf_(w) * 6, g.y - 6, { key: ONOMATOPEIA.bloqueio });
       freezeUntil = now() + 67; doShake(1, 100);
       if (mvL === 'fraco') { play('fight/block_parry'); T(() => play('fight/hit_fraco'), 80); }
       else play('fight/whiff');
     } else {
-      const fw = animSeq(wsh, mvW).frames, fnum = fw[Math.min(1, fw.length - 1)];
+      const fnum = strikeFrame(wsh, mvW);
       const ga = anchorScreen(w, 'glove_front', fnum), gb = anchorScreen(w, 'glove_back', fnum);
       const g = dirOf_(w) > 0 ? (ga.x > gb.x ? ga : gb) : (ga.x < gb.x ? ga : gb);
       const tx_ = screenX(loser) - dirOf_(w) * 10;
-      addFx('impacto', (g.x + tx_) / 2, g.y, { n: mvW === 'fraco' ? 2 : 3 });
+      // v0.4: onomatopeia do golpe que acertou no lugar do impacto, 6 px acima do contato, sem espelhar
+      addFx('ono', (g.x + tx_) / 2, g.y - 6, { key: ONOMATOPEIA[mvW] });
+      if (mvW === 'forte') dizzy(loser, 800);
       bubbles((g.x + tx_) / 2, g.y, strong ? 4 : 2);
-      if (strong) stars(loser, 3);
       freezeUntil = now() + (strong ? 100 : 50);
       doShake(strong ? 2 : 1, strong ? 200 : 100);
       if (mvW === 'fraco') { play('fight/hit_fraco'); if (mvL === 'forte') play('fight/whiff'); }
@@ -1397,11 +1435,11 @@ function impact(a, b, w, dmg, info) {
     if (!mvL) T(() => play('crowd/laugh'), 200);
   } else if (a && a === b) {
     if (a !== 'bloqueio') {
-      const gy = [0, 1].map(i => { const fs = animSeq(skinOf(i).sh, a).frames; return anchorScreen(i, 'glove_front', fs[Math.min(1, fs.length - 1)]).y; });
+      const gy = [0, 1].map(i => anchorScreen(i, 'glove_front', strikeFrame(skinOf(i).sh, a)).y);
       addFx('impacto', Math.round((screenX(0) + screenX(1)) / 2), Math.round((gy[0] + gy[1]) / 2), { n: a === 'forte' ? 3 : 2 }); doShake(1, 80); freezeUntil = now() + 60; }
     play(a === 'fraco' ? 'fight/clash_fraco' : a === 'forte' ? 'fight/clash_forte' : 'fight/clash_bloqueio');
     if (a === 'bloqueio') T(() => play('crowd/laugh'), 200);
-    if (dmg[0]) F.forEach(f => { f.pose = 'hit'; f.poseT = 0; f.flash = 33; f.push = 3; f.lungeMax = 0; });
+    if (dmg[0]) F.forEach((f, i) => { f.pose = 'hit'; f.poseT = 0; f.flash = 33; f.push = 3; f.lungeMax = 0; setFace(i, 'dor'); });
   } else if (!a && !b) play('gull/squawk');
   [0, 1].forEach(i => {
     if (!dmg[i]) return;
@@ -1416,12 +1454,13 @@ function impact(a, b, w, dmg, info) {
 function knockout(i) {
   const f = F[i], d = -dirOf_(i);
   f.pose = 'ko'; f.poseT = 0; f.lungeMax = 0;
+  setFace(i, 'nocaute', true); setFace(1 - i, 'feliz', true);
   f.ko = { t: 0, x: 0, y: 0, vx: d * 70, vy: -120, rot: 0 };
   f.flash = 50;
   freezeUntil = now() + 167;
   doShake(4, 350); doFlash(0.35);
   const h = anchorScreen(i, 'head', animSeq(skinOf(i).sh, 'ko').frames[0]);
-  addFx('impacto', h.x, h.y, { n: 3 }); bubbles(h.x, h.y, 4); stars(i, 3);
+  addFx('impacto', h.x, h.y, { n: 3 }); bubbles(h.x, h.y, 4); dizzy(i, Infinity);
   play('fight/ko'); later(() => play('fight/ko_fly', { gain: reduceShake() ? 0.708 : 1 }), 120);
   later(() => { play('fight/ko_splash'); const p = F[i].ko; bubbles(clamp(screenX(i) + Math.round(p.x), 8, 172), clamp(L.gy + Math.round(p.y) - 20, 20, L.PT - 10), 8); }, 750);
   later(() => play('crowd/cheer', { gain: reduceShake() ? 0.708 : 1 }), 300);
@@ -1440,14 +1479,17 @@ function drawFighter(i) {
   ctx.save();
   if (f.ko) { x += Math.round(f.ko.x); y += Math.round(f.ko.y); }
   ctx.translate(x, y);
-  if (f.ko) { ctx.translate(0, -Math.round(sh.cell.h / 2)); ctx.rotate(-d * f.ko.rot); ctx.translate(0, Math.round(sh.cell.h / 2)); }
+  if (f.ko) { const hh = Math.round(sh.cell.h * CHAR_SCALE / 2); ctx.translate(0, -hh); ctx.rotate(-d * f.ko.rot); ctx.translate(0, hh); }
   if (d < 0) ctx.scale(-1, 1);
+  if (CHAR_SCALE !== 1) ctx.scale(CHAR_SCALE, CHAR_SCALE);
   const img = f.flash > 0 ? sh.white[pal] : sh.img[pal];
   ctx.drawImage(img, q.x, q.y, q.w, q.h, -sh.pivot.x, -sh.pivot.y, q.w, q.h);
   ctx.restore();
 }
 function drawFx(dt) {
-  fx.forEach(p => {
+  // onomatopeia por último: as bolhas não podem cobrir o texto
+  const order = fx.filter(p => p.kind !== 'ono').concat(fx.filter(p => p.kind === 'ono'));
+  order.forEach(p => {
     p.t += dt;
     if (p.kind === 'impacto' || p.kind === 'bloqueio') {
       const an = J.fx.animacoes[p.kind], k = Math.floor(p.t / (1000 / an.fps));
@@ -1456,6 +1498,20 @@ function drawFx(dt) {
       const q = fxFrame(list[k]);
       ctx.save(); ctx.translate(p.x, p.y); if (p.flip) ctx.scale(-1, 1);
       ctx.drawImage(IMG.fx, q.x, q.y, q.w, q.h, -q.w / 2, -q.h / 2, q.w, q.h); ctx.restore();
+    } else if (p.kind === 'ono') {
+      const o = onoAnim(p.key); if (!o) { p.dead = true; return; }
+      const { an, img, idx } = o; let tt = p.t, k = 0;
+      while (k < an.quadros.length && tt >= an.duracao_ms[k]) { tt -= an.duracao_ms[k]; k++; }
+      if (k >= an.quadros.length) { p.dead = true; return; }
+      const q = idx[an.quadros[k]];
+      ctx.drawImage(img, q.x, q.y, q.w, q.h, Math.round(p.x - q.w / 2), Math.round(p.y - q.h / 2), q.w, q.h);
+    } else if (p.kind === 'tonto') {
+      if (p.t > p.life) { p.dead = true; return; }
+      const i = p.follow, sh = skinOf(i).sh, f = F[i];
+      const h = anchorScreen(i, 'head', frameIndex(sh, f.pose === 'win' ? 'idle' : f.pose, f.poseT));
+      const an = J.fxx.animacoes.estrelinhas, q = J.fxxIdx[an.quadros[Math.floor(p.t / (1000 / an.fps)) % an.quadros.length]];
+      const kx = f.ko ? Math.round(f.ko.x) : 0, ky = f.ko ? Math.round(f.ko.y) : 0;
+      ctx.drawImage(IMG.fxx, q.x, q.y, q.w, q.h, Math.round(h.x + kx - q.w / 2), Math.round(h.y + ky - 4 - q.h), q.w, q.h);
     } else if (p.kind === 'bolha') {
       if (p.t > p.life) { p.dead = true; return; }
       const an = J.fx.animacoes.bolha, q = fxFrame(an.quadros[Math.floor((p.t + p.ph) / (1000 / an.fps)) % an.quadros.length]);
@@ -1501,27 +1557,74 @@ function drawScene(dt, sx, sy) {
   if (screenFlash > 0) { ctx.globalAlpha = screenFlash; ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, LW, PT); ctx.globalAlpha = 1; }
   if (G.phase !== 'rating' && G.phase !== 'lost') {
     [[G.me, 4, 0], [opp(), 104, 1]].forEach(([pi, px, side]) => {
-      blitUI('placa_vida', px, 14 + ST);
+      blitUI('placa_vida', px, 8 + ST);
       const hp = G.P[pi].hp;
       for (let k = 0; k < MAX_HP; k++) {
         const full = side === 0 ? k < hp : k >= MAX_HP - hp;
-        blitUI(full ? 'concha_cheia' : 'concha_vazia', px + 5 + k * 13, 17 + ST);
+        blitUI(full ? 'concha_cheia' : 'concha_vazia', px + 5 + k * 13, 11 + ST);
       }
-      if (['intro', 'choose', 'count', 'resolve'].includes(G.phase) && !(G.mode === 'tut' && side === 0)) blitUI(G.P[pi].ready ? 'escolheu_sim' : 'escolheu_nao', side === 0 ? 6 : 160, 34 + ST);
+      drawFace(pi, side === 0 ? 5 : 149, 28 + ST, side === 1);
+      if (['intro', 'choose', 'count', 'resolve'].includes(G.phase) && !(G.mode === 'tut' && side === 0)) blitUI(G.P[pi].ready ? 'escolheu_sim' : 'escolheu_nao', side === 0 ? 34 : 132, 34 + ST);
     });
+    drawClock(75, 3 + ST);
   }
+  drawRadio();
   ctx.fillStyle = '#2A1431'; ctx.fillRect(0, PT, LW, H - PT);
   if (PAT) { ctx.save(); ctx.translate(0, PT); ctx.fillStyle = PAT; ctx.fillRect(0, 16, LW, H - PT - 16); ctx.restore(); }
   ctx.fillStyle = '#1E8F86'; ctx.fillRect(0, PT, LW, 1);
-  blitUI('radio_dial', 6, PT + 3);
   let frac = 0;
   if (G.phase === 'choose') { const T = G.mode === 'tut' ? TUT.timerMs : Number(S.timer) * 1000; frac = G.deadline ? clamp((G.deadline - now()) / T, 0, 1) : 1; }
-  const half = Math.floor(81 * frac);
-  if (half > 0) { ctx.fillStyle = '#FFC45C'; ctx.fillRect(90 - half, PT + 8, half * 2, 3); }
-  ctx.fillStyle = '#FF5A4E'; ctx.fillRect(90, PT + 4, 1, 10);
   G.dialFrac = frac;
 }
 let PAT = null;
+function uiX(name) { return J.uixIdx && J.uixIdx[name]; }
+function blitUIX(name, x, y) { const it = uiX(name); if (it) ctx.drawImage(IMG.uix, it.x, it.y, it.w, it.h, Math.round(x), Math.round(y), it.w, it.h); }
+// Retrato 24x24 numa moldura de 26x26 (nota v0.4, seção 5). P2 de paleta igual ao corpo; espelhado à direita.
+function drawFace(i, x, y, flip) {
+  const f = F[i]; if (f.faceUntil && now() > f.faceUntil) { f.face = 'neutro'; f.faceUntil = 0; }
+  ctx.fillStyle = '#38C6B2'; ctx.fillRect(x, y, 26, 26); ctx.fillStyle = '#12323E'; ctx.fillRect(x + 1, y + 1, 24, 24);
+  const { sh, pal } = skinOf(i), fc = sh && FACES[sh.id]; if (!fc) return;
+  const q = fc.idx[f.face] || fc.idx.neutro;
+  ctx.save(); ctx.translate(x + 1, y + 1); if (flip) { ctx.translate(24, 0); ctx.scale(-1, 1); }
+  ctx.drawImage(fc.img[pal], q.x, q.y, q.w, q.h, 0, 0, q.w, q.h); ctx.restore();
+}
+// Despertador (nota v0.4, seção 3): dígito dos segundos; toca do segundo 2 até o "SOCO!"
+function drawClock(x, y) {
+  const T = G.mode === 'tut' ? TUT.timerMs : Number(S.timer) * 1000;
+  let sec = null;
+  if (G.phase === 'choose' && G.deadline) sec = Math.ceil(Math.max(0, G.deadline - now()) / 1000);
+  else if (G.phase === 'choose' || G.phase === 'intro') sec = T ? Math.round(T / 1000) : null;
+  else if (G.phase === 'count') sec = G.clockLast;
+  else sec = 0;
+  if (sec !== null && G.phase === 'choose') G.clockLast = sec;
+  const ringing = (G.phase === 'choose' && G.deadline && G.deadline - now() <= 2000) || (G.phase === 'count' && !G.revealed);
+  G.clockRinging = !!ringing;
+  blitUIX(ringing ? (Math.floor(now() / (1000 / 12)) % 2 ? 'despertador_tocando_2' : 'despertador_tocando_1') : 'despertador_parado', x, y);
+  if (sec === null) return;
+  const d = J.uixIdx.digitos_relogio, n = clamp(sec, 0, 9);
+  ctx.drawImage(IMG.uix, d.x + n * 6, d.y, 5, 7, x + 13, y + 14, 5, 7);
+}
+// Rádio de praia = locutor (nota v0.4, seção 2). Texto da engine no visor (linhas 10 a 23), em #FFC45C.
+const RADIO = { text: '', at: 0, talkMs: 0, y: 60 };
+const RADIO_MAX_TEXT = LW - 20 - 18 - 8 - 4; // cabe na largura lógica; texto maior rola no visor
+function drawRadio() {
+  if (!RADIO.text || !IMG.uix) return;
+  const x0 = ctx, txt = RADIO.text.toUpperCase();
+  ctx.font = '700 8px Silkscreen'; ctx.textBaseline = 'alphabetic';
+  const tw = Math.ceil(ctx.measureText(txt).width), vis = Math.min(tw, RADIO_MAX_TEXT), N = vis + 8;
+  const W = 20 + N + 18, x = Math.round((LW - W) / 2), y = RADIO.y, t = now() - RADIO.at;
+  const talking = t < RADIO.talkMs;
+  blitUIX(talking && Math.floor(t / (1000 / 6)) % 2 ? 'radio_esq_2' : 'radio_esq_1', x, y);
+  const m = uiX('radio_meio'); x0.drawImage(IMG.uix, m.x, m.y, 1, m.h, x + 20, y, N, m.h);
+  blitUIX('radio_dir', x + 20 + N, y);
+  if (talking) blitUIX(Math.floor(t / (1000 / 6)) % 2 ? 'onda_som_2' : 'onda_som_1', x - 9, y + 8);
+  const tx0 = x + 20 + 4, base = y + 10 + 11; // visor 10..23: base para a caixa alta de 8 px
+  let off = 0;
+  if (tw > vis) { const run = tw - vis, ph = Math.max(0, t - 500) * 0.03; off = Math.round(Math.min(run, ph)); }
+  ctx.save(); ctx.beginPath(); ctx.rect(tx0, y + 10, vis, 14); ctx.clip();
+  ctx.fillStyle = '#FFC45C'; ctx.fillText(txt, tx0 - off, base);
+  ctx.restore();
+}
 // Cena do menu no canvas (Título e Hub): ringue + camarões parados com o marcador
 let MS = null;
 function drawMenuScene() {
@@ -2153,6 +2256,10 @@ const artReady = Promise.all([
   loadJSON(ART + 'ringue_balde.json').then(j => { J.ring = j; return loadImg(ART + j.imagem); }).then(i => { IMG.ring = i; }),
   loadJSON(ART + 'ui_sheet.json').then(j => { J.ui = j; J.uiIdx = {}; j.itens.forEach(it => J.uiIdx[it.name] = it); return loadImg(ART + j.imagem); }).then(i => { IMG.ui = i; }),
   loadJSON(ART + 'fx_sheet.json').then(j => { J.fx = j; J.fxIdx = {}; j.quadros.forEach(q => J.fxIdx[q.name] = q); return loadImg(ART + j.imagem); }).then(i => { IMG.fx = i; }),
+  loadJSON(EXTRAS + 'ui_extras_sheet.json').then(j => { J.uix = j; J.uixIdx = {}; j.itens.forEach(it => J.uixIdx[it.name] = it); return loadImg(EXTRAS + j.imagem); }).then(i => { IMG.uix = i; }),
+  loadJSON(EXTRAS + 'fx_extras_sheet.json').then(j => { J.fxx = j; J.fxxIdx = {}; j.quadros.forEach(q => J.fxxIdx[q.name] = q); return loadImg(EXTRAS + j.imagem); }).then(i => { IMG.fxx = i; }),
+  !ONO_SHEET ? Promise.resolve() : loadJSON(EXTRAS + 'fx_onomatopeias_sheet.json').then(j => { const idx = {}; j.quadros.forEach(q => idx[q.name] = q); return loadImg(EXTRAS + j.imagem).then(i => { J.ono = j; J.onoIdx = idx; IMG.ono = i; }); }).catch(() => console.info('fx_onomatopeias_sheet ainda não entregue: usando o PÁ! nas três')),
+  Promise.all(CHAR_IDS.map(id => loadFaces(id).then(f => { FACES[id] = f; }))),
   loadJSON(MARK + 'marcador_chao.json').then(j => { J.mark = j; J.markIdx = {}; j.itens.forEach(it => J.markIdx[it.name] = it); return loadImg(MARK + j.imagem); }).then(i => { IMG.mark = i; }),
   Promise.all(CHAR_IDS.map(id => loadSheet(id).then(s => { SHEETS[id] = s; if (id === 'padrao') paint($('#loading')); }))),
   document.fonts ? Promise.all(['700 8px Silkscreen', '400 8px Silkscreen', '400 13px "Pixelify Sans"'].map(f => document.fonts.load(f))) : Promise.resolve(),
@@ -2174,7 +2281,7 @@ window.addEventListener('pagehide', () => { if (NET) send({ t: 'bye' }); });
 setInterval(() => { if (G.phase === 'menu' && A.unlocked && now() > gullAt) { play('gull/squawk'); gullAt = now() + 25000 + Math.random() * 15000; } }, 1000);
 let gullAt = now() + 25000 + Math.random() * 15000;
 requestAnimationFrame(frame);
-window.__camarao = { VERSION, BUILD, DEV_TOOLS, LANG, G, get S() { return S; }, F, get LOG() { return LOG; }, get NET() { return NET; }, A, L, pref, SHEETS, get SKIN() { return SKIN; }, get MY_CHAR() { return MY_CHAR; }, setMyChar, assignSkins, screenX, artReady, audioReady, myPick, toggleSound,
+window.__camarao = { CHAR_SCALE, FACES, RADIO, ONOMATOPEIA, onoAnim, get FX() { return fx; }, strikeStart, strikeFrame,  VERSION, BUILD, DEV_TOOLS, LANG, G, get S() { return S; }, F, get LOG() { return LOG; }, get NET() { return NET; }, A, L, pref, SHEETS, get SKIN() { return SKIN; }, get MY_CHAR() { return MY_CHAR; }, setMyChar, assignSkins, screenX, artReady, audioReady, myPick, toggleSound,
   NAV, ACT, TUT, ROOM, JOIN, FICHA, get PROF() { return PROF; }, get HIST() { return HIST; }, get STATS() { return STATS; }, nameError, genName, genAll, nameBlockReason, nameFormatAbuse, shownRivalName, reportName, nameLocked, get NAMECFG() { return NAMECFG; }, handleBack, t, Store }; // gancho para testes
 </script>
 </body>

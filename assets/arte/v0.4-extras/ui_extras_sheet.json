@@ -1,0 +1,118 @@
+{
+  "versao": "0.4",
+  "imagem": "ui_extras_sheet.png",
+  "paleta": [
+    "#000000",
+    "#2A1431",
+    "#FFE15A",
+    "#FFF6B8",
+    "#C9881C",
+    "#5FB3FF",
+    "#C2E6FF",
+    "#2E63C4",
+    "#FF5A4E",
+    "#FFB09A",
+    "#A82638",
+    "#5B4566",
+    "#3E2A48",
+    "#FFEBD0",
+    "#FFB896",
+    "#D9774F",
+    "#C77A92",
+    "#FFC45C",
+    "#FF6B3D",
+    "#3FB0F5",
+    "#38C6B2",
+    "#1E8F86",
+    "#0A222C",
+    "#3A1D4F",
+    "#6E2A63"
+  ],
+  "itens": [
+    {
+      "name": "radio_esq_1",
+      "x": 0,
+      "y": 0,
+      "w": 20,
+      "h": 30
+    },
+    {
+      "name": "radio_esq_2",
+      "x": 22,
+      "y": 0,
+      "w": 20,
+      "h": 30
+    },
+    {
+      "name": "radio_meio",
+      "x": 44,
+      "y": 0,
+      "w": 1,
+      "h": 30
+    },
+    {
+      "name": "radio_dir",
+      "x": 47,
+      "y": 0,
+      "w": 18,
+      "h": 30
+    },
+    {
+      "name": "onda_som_1",
+      "x": 67,
+      "y": 0,
+      "w": 8,
+      "h": 14
+    },
+    {
+      "name": "onda_som_2",
+      "x": 77,
+      "y": 0,
+      "w": 8,
+      "h": 14
+    },
+    {
+      "name": "despertador_parado",
+      "x": 87,
+      "y": 0,
+      "w": 30,
+      "h": 32
+    },
+    {
+      "name": "despertador_tocando_1",
+      "x": 119,
+      "y": 0,
+      "w": 30,
+      "h": 32
+    },
+    {
+      "name": "despertador_tocando_2",
+      "x": 151,
+      "y": 0,
+      "w": 30,
+      "h": 32
+    },
+    {
+      "name": "digitos_relogio",
+      "x": 183,
+      "y": 0,
+      "w": 60,
+      "h": 7
+    }
+  ],
+  "radio_locutor": {
+    "montagem": "radio_esq (20 px) + radio_meio repetido N vezes + radio_dir (18 px); N = largura do texto + 8",
+    "visor": "o texto do locutor vai no visor escuro do meio: linhas 10..23 (contando do topo da peca); cor #FFC45C, como antes",
+    "falando": "enquanto o locutor fala: alternar radio_esq_1/radio_esq_2 a 6 fps e mostrar onda_som_1/2 a esquerda do radio",
+    "substitui": "a placa de mensagem do style frame v0.2 (placa escura com borda turquesa)"
+  },
+  "despertador": {
+    "digito": "desenhar 1 digito de digitos_relogio (5x7, celulas de 6 px) centrado no mostrador: canto em (despertador_x + 13, despertador_y + 14)",
+    "estados": {
+      "parado": "contagem normal",
+      "tocando": "nos 2 ultimos segundos e no 'SOCO!': alternar tocando_1/tocando_2 a 12 fps"
+    },
+    "substitui": "a barra do cronometro no painel do radio (radio_dial), que pode sair"
+  },
+  "filtro": "nearest, escala inteira"
+}

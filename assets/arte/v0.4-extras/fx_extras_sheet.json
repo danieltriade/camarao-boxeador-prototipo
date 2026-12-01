@@ -1,0 +1,96 @@
+{
+  "versao": "0.4",
+  "imagem": "fx_extras_sheet.png",
+  "paleta": [
+    "#000000",
+    "#2A1431",
+    "#FFFFFF",
+    "#FFF1B8",
+    "#FFC45C",
+    "#F2804A",
+    "#8FF0E6",
+    "#5FB3FF",
+    "#2E63C4",
+    "#FFEBD0"
+  ],
+  "quadros": [
+    {
+      "name": "pa_1",
+      "x": 0,
+      "y": 0,
+      "w": 56,
+      "h": 44
+    },
+    {
+      "name": "pa_2",
+      "x": 58,
+      "y": 0,
+      "w": 56,
+      "h": 44
+    },
+    {
+      "name": "pa_3",
+      "x": 116,
+      "y": 0,
+      "w": 56,
+      "h": 44
+    },
+    {
+      "name": "estrelinhas_1",
+      "x": 174,
+      "y": 0,
+      "w": 40,
+      "h": 20
+    },
+    {
+      "name": "estrelinhas_2",
+      "x": 216,
+      "y": 0,
+      "w": 40,
+      "h": 20
+    },
+    {
+      "name": "estrelinhas_3",
+      "x": 258,
+      "y": 0,
+      "w": 40,
+      "h": 20
+    },
+    {
+      "name": "estrelinhas_4",
+      "x": 300,
+      "y": 0,
+      "w": 40,
+      "h": 20
+    }
+  ],
+  "pivo": "centro de cada quadro",
+  "animacoes": {
+    "pa": {
+      "quadros": [
+        "pa_1",
+        "pa_2",
+        "pa_3"
+      ],
+      "duracao_ms": [
+        50,
+        350,
+        100
+      ],
+      "loop": false,
+      "uso": "SO no soco forte que acerta (inclusive quando quebra a defesa), no lugar do impacto_1..3; centro no ponto de contato da luva, 6 px acima. Nao espelhar (o texto tem de ler)."
+    },
+    "estrelinhas": {
+      "quadros": [
+        "estrelinhas_1",
+        "estrelinhas_2",
+        "estrelinhas_3",
+        "estrelinhas_4"
+      ],
+      "fps": 10,
+      "loop": true,
+      "uso": "sobre a cabeca de quem apanhou do forte (ancora 'head' do quadro, 4 px acima) por 0,8 s; no nocaute, ate o fim"
+    }
+  },
+  "filtro": "nearest, escala inteira"
+}

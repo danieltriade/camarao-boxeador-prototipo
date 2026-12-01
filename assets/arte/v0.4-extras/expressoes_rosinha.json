@@ -1,0 +1,58 @@
+{
+  "versao": "0.4",
+  "personagem": "rosinha",
+  "imagem": "expressoes_rosinha.png",
+  "imagem_p2": "expressoes_rosinha_p2.png",
+  "celula": {
+    "w": 24,
+    "h": 24
+  },
+  "virado_para": "direita",
+  "quadros": [
+    {
+      "name": "neutro",
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    },
+    {
+      "name": "bravo",
+      "x": 24,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    },
+    {
+      "name": "feliz",
+      "x": 48,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    },
+    {
+      "name": "convencido",
+      "x": 72,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    },
+    {
+      "name": "dor",
+      "x": 96,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    },
+    {
+      "name": "nocaute",
+      "x": 120,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    }
+  ],
+  "uso": "retrato no placar, ao lado da placa de vida; espelhar para o jogador da direita",
+  "paleta": "mesmos indices do corpo (1..8): usar a P1 ou a P2 do personagem",
+  "filtro": "nearest, escala inteira"
+}
