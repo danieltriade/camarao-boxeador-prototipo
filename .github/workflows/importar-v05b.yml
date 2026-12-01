@@ -1,0 +1,30 @@
+# Uso único: importa o Bigodão v0.5 (cor nova) empacotado pelo Tech Lead. Será removido logo depois.
+# A URL do pacote vem como entrada do disparo manual (não fica no repositório) e o SHA-256 é conferido antes de aplicar.
+name: Importar Bigodao v0.5 (uso único)
+on:
+  workflow_dispatch:
+    inputs:
+      url: { description: 'URL temporária do pacote', required: true }
+      sha256: { description: 'SHA-256 esperado', required: true }
+permissions:
+  contents: write
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar e conferir o pacote
+        env: { URL: '${{ inputs.url }}', SUM: '${{ inputs.sha256 }}' }
+        run: |
+          curl -sSfL "$URL" -o /tmp/v05b.tar.gz
+          echo "$SUM  /tmp/v05b.tar.gz" | sha256sum -c -
+          tar -tzf /tmp/v05b.tar.gz | grep -E '^(\.github/|/|\.\./)' && { echo "caminho proibido no pacote"; exit 1; } || true
+          tar -xzf /tmp/v05b.tar.gz
+          git status --short
+      - name: Commitar com o e-mail noreply
+        run: |
+          git config user.name "danieltriade"
+          git config user.email "346521101+danieltriade@users.noreply.github.com"
+          git add -A
+          git commit -m "feat: Bigodao v0.5 com cor nova (corpo coral, bigode marrom-escuro, P2 verde)" -m "Co-Authored-By: Volund OS <287815646+volundos[bot]@users.noreply.github.com>"
+          git push
