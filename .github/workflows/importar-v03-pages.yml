@@ -1,0 +1,36 @@
+name: importar-v03-pages
+on:
+  push:
+    branches: [menu-v0.3]
+    paths: ['.github/workflows/importar-v03-pages.yml']
+permissions:
+  contents: write
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: menu-v0.3
+      - name: Baixar e conferir o pacote
+        run: |
+          curl -sSL --fail -o /tmp/insumos.tar 'https://plnctlcdktxkknlztgcc.supabase.co/storage/v1/object/sign/agent-handoffs/e6a17a21-7c1f-4832-b5d3-af7249aea429/14edf7ae-a179-4bc8-be71-c2eae879a5d7/insumos.tar?token=eyJraWQiOiJiZjQ1MDhkOS0zMWRkLTRiY2EtYmE0ZS1jYWZkYWNlMmI1NGIiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJhZ2VudC1oYW5kb2Zmcy9lNmExN2EyMS03YzFmLTQ4MzItYjVkMy1hZjcyNDlhZWE0MjkvMTRlZGY3YWUtYTE3OS00YmM4LWJlNzEtYzJlYWU4NzlhNWQ3L2luc3Vtb3MudGFyIiwic2NvcGUiOiJkb3dubG9hZCIsImlhdCI6MTc5NjA5Njg3OSwiZXhwIjoxNzk2MTgzMjc5fQ.DnW__B4iEZQ-o97lCH81kRpuJn8t5Um5HdAhuzTaNdw'
+          echo "2bffe0ce0c2af64a9c2cc0d8b5c1886867377b880069be351b2c5e1c4672a3b0  /tmp/insumos.tar" | sha256sum -c -
+          tar -xf /tmp/insumos.tar
+      - name: Commit
+        run: |
+          git rm -q .github/workflows/importar-v03-pages.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -F - <<'MSG'
+          ci: insumos da build de loja e documentação da publicação
+
+          Textos do Narrative, marcador de chão e fontes com as licenças OFL entram
+          no repositório para o workflow do Pages montar a build de loja. README e
+          LEIA-ME explicam a publicação e como rodar a build de teste localmente.
+          Remove o workflow de uso único que fez esta importação.
+
+          Co-Authored-By: Volund OS <287815646+volundos[bot]@users.noreply.github.com>
+          MSG
+          git push origin HEAD:menu-v0.3
