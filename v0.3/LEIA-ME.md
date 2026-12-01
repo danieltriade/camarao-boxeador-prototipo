@@ -74,3 +74,9 @@ Sheets em `assets/arte/v0.5-elenco/sheets/camarao_<id>_sheet_80.*` e retratos em
 - **Menu:** cenas de sprite com 76 px de altura, prévia do seletor em 82x80 (x2), miniaturas enquadradas pelo topo do corpo (`head` no `cv`) e ícone 16x16 recortado do retrato neutro (`FACE_ICON`).
 - **Trocar um personagem:** basta substituir os 3 arquivos do sheet e os 3 dos retratos com os mesmos nomes.
 - **Testes:** `t_v04.mjs` (solo, `CPU=4` para FPS), `HOST=bigodao GUEST=pistola node t_online.mjs ...` (personagens diferentes) e `t_v05_telas.mjs URL PASTA meu oponente` (prints do menu e da luta).
+
+## Telas do menu sem rolagem (01/12/2026)
+
+- **Altura:** `visibleHeight()` usa o menor entre `innerHeight`, a sonda `#probeh` (100dvh, com 100svh/100vh de reserva) e o `visualViewport` fora da digitação; margens seguras por `env(safe-area-inset-*)`. O rodapé (`--PH`) tem 52 px lógicos + margem segura de baixo (antes 84, com um vão vazio embaixo dos botões); o rodapé do Hub é `HUB_RP()`.
+- **Compactação (`fitScreen`):** depois de montar ou atualizar cada tela, se o conteúdo não cabe (altura, ou largura de um cartão), aplica em ordem `z1` espaços menores, `z2` código da sala, prévia do seletor, cartões de bot e botões menores, `z3` Valendo e campo numa linha (e Créditos/Restaurar, Apagar/Mudar nome lado a lado), `z4` diagrama dos golpes a 75%, `z5` diagrama atrás de "Como funciona?" (texto provisório `menu_tmp_howto`). Só Licenças rola (`.cnt.scroll`), por ser texto longo.
+- **Teste:** `node v0.3/testes/t_altura.mjs URL PASTA [375x553@3,...]` abre todas as telas em cada tamanho e confere `scrollHeight <= clientHeight` e nada cortado.

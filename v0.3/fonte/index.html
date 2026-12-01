@@ -26,6 +26,7 @@
   button { font: inherit; color: inherit; border: 0; background: none; outline: none; cursor: pointer; }
   #probe, #probeb { position: fixed; top: 0; left: 0; width: 1px; visibility: hidden; pointer-events: none; }
   #probe { height: env(safe-area-inset-top); } #probeb { height: env(safe-area-inset-bottom); }
+  #probeh { height: 100vh; height: 100svh; height: 100dvh; } /* altura visível do navegador (com as barras) */
   #stage { position: absolute; top: 0; left: 0; overflow: hidden; background: var(--sky1); }
   #scr { position: absolute; left: 0; top: 0; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
   .px { position: absolute; }
@@ -94,11 +95,45 @@
   .ttl::before, .plate.nail::before { left: var(--u); } .ttl::after, .plate.nail::after { right: var(--u); }
   .cnt { position: absolute; left: calc(var(--u) * 8); right: calc(var(--u) * 8); top: calc(var(--u) * (var(--ST) + 30)); bottom: calc(var(--u) * (var(--PH) + var(--KB) + 4)); display: flex; flex-direction: column; gap: calc(var(--u) * 4); overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: var(--bk) transparent; touch-action: pan-y; }
   .cnt.mid { justify-content: center; }
+  .cnt.scroll { overflow-y: auto; } /* só texto longo de verdade (licenças) rola */
+  /* Compactação para telas baixas (fitScreen): z1 espaços, z2 blocos grandes, z3 Valendo numa linha, z4 diagrama menor, z5 diagrama atrás de "Como funciona?" */
+  .howbtn { display: none !important; }
+  .optfoot { display: flex; flex-direction: column; gap: calc(var(--u) * 4); margin-top: auto; }
+  .scr.z1 .optfoot { gap: calc(var(--u) * 2); }
+  .scr.z2 .cnt input[type=range] { width: calc(var(--u) * 56); }
+  .scr.z3 .optfoot { flex-direction: row; align-items: stretch; gap: calc(var(--u) * 4); }
+  .scr.z3 .optfoot .row { width: calc(var(--u) * 80); margin-top: 0 !important; }
+  .scr.z3 .optfoot .b.sec { width: calc(var(--u) * 80); height: auto; min-height: calc(var(--u) * 20); white-space: normal; }
+  .scr.z3 .optfoot .push { display: none; }
+  .scr.z3 .optfoot .b.dng { width: calc(var(--u) * 80); height: auto; min-height: calc(var(--u) * 20); white-space: normal; }
+  .scr.z1 .cnt { top: calc(var(--u) * (var(--ST) + 27)); gap: calc(var(--u) * 2); }
+  .scr.z1 .cnt .plate { padding-top: calc(var(--u) * 2); padding-bottom: calc(var(--u) * 2); }
+  .scr.z1 .cnt .push { margin-top: 0; }
+  .scr.z1 .row { min-height: calc(var(--u) * 20); padding-top: calc(var(--u) * 1); padding-bottom: calc(var(--u) * 1); }
+  .scr.z1 .cnt [style*="margin-top:calc(var(--u)*4)"] { margin-top: calc(var(--u) * 1) !important; }
+  .scr.z1 #verline { padding: 0 !important; }
+  .scr.z2 #roomcode { font-size: calc(var(--u) * 20) !important; line-height: calc(var(--u) * 20) !important; }
+  .scr.z2 .plate.code { padding: calc(var(--u) * 1) calc(var(--u) * 4) !important; }
+  .scr.z2 .plate.code .ic { height: calc(var(--u) * 20) !important; }
+  .scr.z2 .scene.prev { height: calc(var(--u) * 82) !important; }
+  .scr.z2 .scene.prev canvas { left: calc(var(--u) * 41); width: calc(var(--u) * 82) !important; height: calc(var(--u) * 80) !important; }
+  .scr.z2 .card { min-height: 0; }
+  .scr.z2 .card canvas { height: calc(var(--u) * 36); }
+  .scr.z2 .nums .plate { padding-top: calc(var(--u) * 1); padding-bottom: calc(var(--u) * 1); }
+  .scr.z2 .cnt .b.sec { height: calc(var(--u) * 20); }
+  .scr.z3 .stk { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: calc(var(--u) * 4); row-gap: calc(var(--u) * 1); }
+  .scr.z3 .stk .stkh { grid-column: 1; grid-row: 1; } .scr.z3 .stk .stkh .turq { display: none; }
+  .scr.z3 .stk #stakerow { grid-column: 2; grid-row: 1; min-width: 0; gap: calc(var(--u) * 3); } .scr.z3 .stk #stakerow .fld { width: 0; flex: 1 1 0; min-width: 0; height: calc(var(--u) * 24); }
+  .scr.z3 .stk #stakerow .ic { height: calc(var(--u) * 24); } .scr.z3 .stk #stakerow .fld { font-size: calc(var(--u) * 11); }
+  .scr.z3 .stk .stkl { grid-column: 1 / 3; grid-row: 2; margin-top: 0 !important; }
+  .scr.z3 .scene.deco { display: none; }
+  .scr.z4 .tri { zoom: .75; margin: 0 auto; }
+  .scr.z5 .cnt .tri { display: none; } .scr.z5 .howbtn { display: block !important; }
   .cnt > * { flex: none; }
   .push { margin-top: auto; }
   .rp { position: absolute; left: 0; right: 0; bottom: calc(var(--u) * var(--KB)); height: calc(var(--u) * var(--PH)); background: var(--grade) 0 calc(var(--u) * 16) / calc(var(--u) * 8) calc(var(--u) * 8), var(--ink); border-top: var(--u) solid var(--bksh); image-rendering: pixelated; }
-  .rp .bk { position: absolute; left: calc(var(--u) * 8); top: calc(var(--u) * 12); }
-  .rp .b.pri { position: absolute; top: calc(var(--u) * 12); left: calc(var(--u) * 8); width: calc(var(--u) * 164); }
+  .rp .bk { position: absolute; left: calc(var(--u) * 8); top: calc(var(--u) * 10); }
+  .rp .b.pri { position: absolute; top: calc(var(--u) * 10); left: calc(var(--u) * 8); width: calc(var(--u) * 164); }
   .rp .bk + .b.pri { left: calc(var(--u) * 46); width: calc(var(--u) * 126); }
   /* Botões: um componente, data-kind por classe (pri, sec, dng) */
   .b { display: block; width: calc(var(--u) * 164); height: calc(var(--u) * 24); font-family: 'Silkscreen'; font-weight: 700; font-size: calc(var(--u) * 8); line-height: calc(var(--u) * 8); text-transform: uppercase; text-align: center; white-space: nowrap; padding: 0 calc(var(--u) * 3) calc(var(--u) * 2); position: relative; }
@@ -132,7 +167,7 @@
   .sb { justify-content: space-between; }
   .logo { font-family: 'Silkscreen'; font-weight: 700; font-size: calc(var(--u) * 16); line-height: calc(var(--u) * 16); color: var(--sky5); text-transform: uppercase; text-align: center;
     text-shadow: var(--u) var(--u) 0 var(--sky3), calc(var(--u) * -1) 0 0 var(--ink), var(--u) 0 0 var(--ink), 0 calc(var(--u) * -1) 0 var(--ink), 0 calc(var(--u) * 2) 0 var(--ink); }
-  .fld { width: calc(var(--u) * 132); height: calc(var(--u) * 30); background: var(--cream); border: var(--u) solid var(--bk); box-shadow: 0 0 0 var(--u) var(--ink); color: var(--ink); font-family: 'Pixelify Sans'; font-size: calc(var(--u) * 13); padding: 0 calc(var(--u) * 5); outline: none; border-radius: 0; user-select: text; -webkit-user-select: text; flex: none; }
+  .fld { width: calc(var(--u) * 132); height: calc(var(--u) * 30); background: var(--cream); border: var(--u) solid var(--bk); box-shadow: 0 0 0 var(--u) var(--ink); color: var(--ink); font-family: 'Pixelify Sans'; font-size: calc(var(--u) * 13); padding: 0 calc(var(--u) * 3); outline: none; border-radius: 0; user-select: text; -webkit-user-select: text; flex: none; }
   .fld:focus { border-color: var(--bkhi); }
   .fld::placeholder { color: #A39CB8; }
   .fld:disabled { background: transparent; border-color: transparent; box-shadow: none; color: var(--sky5); padding-left: 0; opacity: 1; -webkit-text-fill-color: var(--sky5); }
@@ -210,7 +245,7 @@
 </style>
 </head>
 <body>
-<div id="probe"></div><div id="probeb"></div>
+<div id="probe"></div><div id="probeb"></div><div id="probeh"></div>
 <div id="stage" data-m="menu">
   <canvas id="scr" width="180" height="390"></canvas>
   <div class="px" id="ann"></div>
@@ -258,7 +293,7 @@ const TMP = {
   menu_opt_motion: ['Reduzir movimento', 'Reduce motion'], menu_opt_motion_sub: ['Fundo parado na arena', 'Still background in the arena'],
   menu_tmp_hint_fraco: ['interrompe o forte', 'interrupts heavy'], menu_tmp_hint_bloqueio: ['apara o fraco', 'parries jab'], menu_tmp_hint_forte: ['quebra o bloqueio', 'breaks block'],
   menu_tmp_snd: ['Som ligado ou desligado', 'Sound on or off'], menu_tmp_pause: ['Segure para sair (conta como derrota)', 'Hold to leave (counts as a loss)'],
-  menu_tmp_rival: ['Rival', 'Rival'], menu_tmp_reported: ['Camarão', 'Shrimp'],
+  menu_tmp_rival: ['Rival', 'Rival'], menu_tmp_howto: ['Como funciona?', 'How does it work?'], menu_tmp_reported: ['Camarão', 'Shrimp'],
   menu_tmp_name_locked: ['Muitas tentativas. Use o nome sorteado ou toque em Sortear outro.', 'Too many tries. Use the picked name or tap Reroll name.'],
   menu_tmp_lic_silk: ['Fonte Silkscreen, de Jason Kottke. Copyright 2001 The Silkscreen Project Authors. Licenciada sob a SIL Open Font License 1.1.', 'Silkscreen font by Jason Kottke. Copyright 2001 The Silkscreen Project Authors. Licensed under the SIL Open Font License 1.1.'],
   menu_tmp_lic_pix: ['Fonte Pixelify Sans, de Stefie Justprince. Copyright 2021 The Pixelify Sans Project Authors. Licenciada sob a SIL Open Font License 1.1.', 'Pixelify Sans font by Stefie Justprince. Copyright 2021 The Pixelify Sans Project Authors. Licensed under the SIL Open Font License 1.1.'], menu_tmp_you: ['Você', 'You'],
@@ -1290,9 +1325,18 @@ function assignSkins() {
 const LW = 180, PANEL_H = 90;
 const L = { k: 6, u: 2, H: 390, PT: 300, RT: -20, gy: 266, ST: 0, SB: 0, dpr: 1 };
 const scr = $('#scr'), ctx = scr.getContext('2d');
+// Altura visível de verdade: o menor entre innerHeight, 100dvh (sonda) e o visualViewport (fora da digitação, quando o teclado encolhe a área)
+function visibleHeight() {
+  let h = window.innerHeight;
+  const d = $('#probeh'), dh = d ? d.getBoundingClientRect().height : 0;
+  if (dh > 100) h = Math.min(h, dh);
+  const vv = window.visualViewport, ae = document.activeElement, typing = ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName);
+  if (vv && !typing && vv.height > 100) h = Math.min(h, Math.round(vv.height));
+  return h;
+}
 function layout() {
   const dpr = window.devicePixelRatio || 1;
-  const pw = Math.round(window.innerWidth * dpr), ph = Math.round(window.innerHeight * dpr);
+  const pw = Math.round(window.innerWidth * dpr), ph = Math.round(visibleHeight() * dpr);
   let k = Math.floor(pw / LW);
   k = Math.max(1, Math.min(k, Math.floor(ph / 320)));
   const H = Math.floor(ph / k);
@@ -1306,7 +1350,7 @@ function layout() {
   stage.style.left = Math.round((window.innerWidth - LW * u) / 2 * dpr) / dpr + 'px';
   const rs = document.documentElement.style;
   rs.setProperty('--u', u + 'px'); rs.setProperty('--H', H); rs.setProperty('--ST', L.ST); rs.setProperty('--SB', L.SB);
-  rs.setProperty('--PH', 84 + Math.max(0, L.SB - 17));
+  rs.setProperty('--PH', 52 + L.SB);
   if (scr.width !== LW) scr.width = LW;
   if (scr.height !== H) scr.height = H;
   ctx.imageSmoothingEnabled = false;
@@ -1318,13 +1362,14 @@ function layout() {
   $('#wait').style.top = ((annY + 34) * u) + 'px';
   at($('#sndbtn'), 50, 34 + L.ST); at($('#pause'), 116, 34 + L.ST);
   ['#result', '#rating'].forEach(p => { $(p).style.height = (L.PT * u) + 'px'; });
-  if (NAV.ready) NAV.relayout();
+  if (NAV.ready) { NAV.relayout(); fitScreen(); }
 }
 window.addEventListener('resize', layout);
 window.addEventListener('orientationchange', () => setTimeout(layout, 200));
 if (window.visualViewport) visualViewport.addEventListener('resize', () => { // teclado aberto: o painel cola no topo do teclado (doc 2.3)
   const kb = Math.max(0, window.innerHeight - visualViewport.height);
   document.documentElement.style.setProperty('--KB', Math.round(kb / L.u));
+  if (!kb) layout();
 });
 
 function uiItem(name) { return J.uiIdx[name]; }
@@ -1817,8 +1862,9 @@ const NAV = {
     this.root().appendChild(el);
     paint(el);
     if (def.after) def.after(el, opts);
+    fitScreen(el);
   },
-  refresh(id) { if (this.top() === id && !G.mode) { const el = $(`#ui .scr[data-s="${id}"]`); if (el && SCR[id].update) SCR[id].update(el); else this.render(id); } },
+  refresh(id) { if (this.top() === id && !G.mode) { const el = $(`#ui .scr[data-s="${id}"]`); if (el && SCR[id].update) { SCR[id].update(el); fitScreen(el); } else this.render(id); } },
   relayout() { const id = this.top(); if (id && !G.mode && SCR[id] && SCR[id].relayout) this.render(id); },
   overlay(html) { $$('#ui .ov').forEach(e => e.remove()); if (html) { const d = document.createElement('div'); d.innerHTML = html; const el = d.firstElementChild; el.classList.add('ov'); this.root().appendChild(el); paint(el); } },
   sheetEl: null,
@@ -1826,6 +1872,15 @@ const NAV = {
   closeSheet() { if (this.sheetEl) { this.sheetEl.remove(); this.sheetEl = null; this.sheetBack = null; } },
 };
 const stillMotion = () => sysReduce || COMFORT.shake;
+// Nenhuma tela do menu rola: compacta em níveis até o conteúdo caber na altura visível (só a tela de licenças rola de propósito)
+function fitScreen(el) {
+  el = el || $(`#ui .scr.show[data-s="${NAV.top()}"]`); if (!el) return;
+  const c = el.querySelector('.cnt'); if (!c || c.classList.contains('scroll')) return;
+  for (let z = 1; z <= 5; z++) el.classList.remove('z' + z);
+  // também conta largura: um código de sala com letras largas (W, M) não pode empurrar o botão de copiar para fora do cartão
+  const over = () => c.scrollHeight > c.clientHeight + 1 || [...c.querySelectorAll('.plate')].some(p => p.scrollWidth > p.clientWidth + 1);
+  for (let z = 1; z <= 5 && over(); z++) el.classList.add('z' + z);
+}
 // O mesmo manipulador para o botão voltar da tela, o gesto do Android (Capacitor) e o voltar do navegador
 function handleBack() {
   if (NAV.sheetEl) { const f = NAV.sheetBack; NAV.closeSheet(); if (f) f(); return; }
@@ -1919,6 +1974,7 @@ function triCard(footer) {
   </div>`;
 }
 const thumbs = (sel, act) => `<div class="thumbs" role="radiogroup">${CHAR_IDS.map(id => `<button class="thumb${id === sel ? ' sel' : ''}" data-a="${act}" data-id="${id}" role="radio" aria-checked="${id === sel}" aria-label="${esc(charName(id))}">${cv(id, 38, 46, { head: 2, x: 12 })}</button>`).join('')}</div>`;
+const scene2c = (cls, h, inner) => `<div class="scene ${cls}" style="height:calc(var(--u)*${h})">${inner}</div>`;
 const scene2 = (h, inner) => `<div class="scene" style="height:calc(var(--u)*${h})">${inner}</div>`;
 
 // ---------- Telas ----------
@@ -1957,7 +2013,7 @@ SCR.ficha = {
       <div class="lb">${tx('menu_first_char_label')}</div>
       ${thumbs(F_.char, 'fichachar')}
       <div class="lg rose">${tx('menu_char_sub')}</div>
-      ${scene2(78, cv(F_.char, 164, 76, { fy: 74, x: 82, mk: 0 }) + `<div class="nameplate" style="top:calc(var(--u)*2)">${esc(charShort(F_.char))}</div>`)}
+      ${scene2c('deco', 78, cv(F_.char, 164, 76, { fy: 74, x: 82, mk: 0 }) + `<div class="nameplate" style="top:calc(var(--u)*2)">${esc(charShort(F_.char))}</div>`)}
     </div>${panel({ back: F_.edit, pri: [F_.edit ? 'menu_profile_save' : 'menu_first_confirm', 'fichaok'], dis: !!err, id: 'fichaok' })}`;
   },
   after(el) {
@@ -1987,9 +2043,10 @@ function openFicha(edit, link) {
   if (edit) FICHA.edited = true;
 }
 // 07 Hub
+const HUB_RP = () => 114 + L.SB; // 4 botões + JOGAR + margem segura de baixo
 SCR.hub = {
   cls: 'clear', relayout: true,
-  scene: () => ({ ringY: () => L.H - 146 - 320, chars: [{ id: MY_CHAR, x: 90 }] }),
+  scene: () => ({ ringY: () => L.H - HUB_RP() - 320, chars: [{ id: MY_CHAR, x: 90 }] }),
   html: () => {
     const H = L.H, st = STATS, fights = st.v + st.d;
     const lines = [`<div class="lb">${tx('menu_hub_greeting', { name: esc(myName()) })}</div>`];
@@ -1997,14 +2054,14 @@ SCR.hub = {
       if (fights) { lines.push(`<div class="lg cream">${tx('menu_hub_record', { wins: st.v, losses: st.d })}</div>`); if (st.seq >= 2) lines.push(`<div class="lg" style="color:#FFE15A">${tx('menu_hub_streak', { n: st.seq })}</div>`); }
       else lines.push(`<div class="lg cream">${tx(rnd(['menu_hub_radio_01', 'menu_hub_radio_02', 'menu_hub_radio_03']))}</div>`);
     }
-    const gy = H - 146 - 320 + 286;
+    const gy = H - HUB_RP() - 320 + 286;
     const badge = PROF && PROF.tutorial !== 'completo' ? '<i style="position:absolute;right:calc(var(--u)*-2);top:calc(var(--u)*-2);width:calc(var(--u)*10);height:calc(var(--u)*10);background:#FF5A4E;border:var(--u) solid var(--ink);box-shadow:inset var(--u) var(--u) 0 #FFB09A"></i>' : '';
     const sc = (k, a, ic, extra) => `<button class="b sec" data-a="${a}" style="width:calc(var(--u)*78);height:calc(var(--u)*28);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*3)">${ic}<span>${tx(k)}</span>${extra || ''}</button>`;
     const tall = H >= 380; // telas baixas: logo em linha numa placa baixa, sem a placa da rádio
     return `<div class="plate nail" style="position:absolute;box-sizing:border-box;left:calc(var(--u)*14);width:calc(var(--u)*152);top:calc(var(--u)*(var(--ST) + ${tall ? 28 : 6}));height:calc(var(--u)*${tall ? 52 : 26});padding:0">${tall ? logoImg('pilha', 'position:absolute;left:0;right:0;top:calc(var(--u)*5)') : logoImg('linha', 'position:absolute;left:0;right:0;top:calc(var(--u)*5)')}</div>
       ${tall ? `<div class="plate" style="position:absolute;left:calc(var(--u)*14);right:calc(var(--u)*14);top:calc(var(--u)*(var(--ST) + 86));text-align:center;padding:calc(var(--u)*2) calc(var(--u)*4)">${lines.join('')}</div>` : ''}
       <div class="nameplate" style="top:calc(var(--u)*${gy + 4})">${esc(charShort(MY_CHAR))}</div>
-      <div class="rp" style="height:calc(var(--u)*(146 + var(--PH) - 84))">
+      <div class="rp" style="height:calc(var(--u)*${HUB_RP()})">
         <div style="position:absolute;left:calc(var(--u)*8);top:calc(var(--u)*8);display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*4) calc(var(--u)*8)">
           ${sc('menu_hub_fighter', 'gochar', cv(MY_CHAR, 16, 16, { face: 1, cw: 16, ch: 16 }))}${sc('menu_hub_profile', 'goprofile', '')}
           <div style="position:relative">${sc('menu_hub_practice', 'gotut', '<b class="lb" style="color:var(--bkhi)">?</b>')}${badge}</div>${sc('menu_hub_settings', 'goopts', '')}
@@ -2035,15 +2092,15 @@ SCR.sala = {
   html: () => {
     const code = NET && NET.role === 'host' && !NET.pending ? NET.code : '----';
     return `${ttl('menu_wait_title')}<div class="cnt">
-      <div class="plate goldb flexr sb" style="padding:calc(var(--u)*3) calc(var(--u)*5)"><div><div class="lg rose">${tx('menu_wait_code_label')}</div><div class="logo" id="roomcode" style="font-size:calc(var(--u)*32);line-height:calc(var(--u)*30);letter-spacing:calc(var(--u)*2);user-select:text;-webkit-user-select:text">${esc(code)}</div></div>
+      <div class="plate goldb flexr sb code" style="padding:calc(var(--u)*3) calc(var(--u)*5)"><div><div class="lg rose">${tx('menu_wait_code_label')}</div><div class="logo" id="roomcode" style="font-size:calc(var(--u)*32);line-height:calc(var(--u)*30);letter-spacing:calc(var(--u)*2);user-select:text;-webkit-user-select:text">${esc(code)}</div></div>
         <button class="ic" data-a="copycode" style="width:calc(var(--u)*24);height:calc(var(--u)*26)" aria-label="${tx('menu_wait_copy')}" ${code === '----' ? 'disabled' : ''}><span style="position:absolute;left:calc(var(--u)*5);top:calc(var(--u)*4);width:calc(var(--u)*10);height:calc(var(--u)*12);border:var(--u) solid var(--cream);box-shadow:calc(var(--u)*3) calc(var(--u)*3) 0 calc(var(--u)*-1) var(--bkhi)"></span></button></div>
-      <div class="flexr sb"><span class="lb">${tx('menu_wait_stake_label')}</span><span class="lg turq">${tx('menu_wait_stake_random')}</span></div>
-      <div class="lg cream" style="margin-top:calc(var(--u)*-3)">${tx('menu_wait_stake_lead')}</div>
-      <div class="flexr" id="stakerow"></div>
+      <div class="stk"><div class="flexr sb stkh"><span class="lb">${tx('menu_wait_stake_label')}</span><span class="lg turq">${tx('menu_wait_stake_random')}</span></div>
+      <div class="lg cream stkl" style="margin-top:calc(var(--u)*1)">${tx('menu_wait_stake_lead')}</div>
+      <div class="flexr" id="stakerow" style="margin-top:calc(var(--u)*2)"></div></div>
       <div class="lg rose" id="stakehint"></div>
       <div class="dial"><canvas data-dial="1" width="168" height="12"></canvas><i></i></div>
       <div class="lg cream ctr" id="roomstatus">${tx(ROOM.status, ROOM.statusVars)}</div>
-      ${triCard(false)}
+      ${triCard(false)}<button class="b sec howbtn" data-a="howto">${tx('menu_tmp_howto')}</button>
     </div>${panel({ back: true, pri: ['menu_wait_invite', 'invite'], dis: code === '----' })}`;
   },
   after(el) { this.update(el, true); },
@@ -2116,7 +2173,7 @@ SCR.bot = {
 let CHAR_PREV = 'padrao', charAnim = null;
 SCR.camarao = {
   html: () => `${ttl('menu_char_title')}<div class="cnt">
-      ${scene2(160, cv(CHAR_PREV, 82, 80, { fy: 78, x: 41, mk: 0, s: 2, cw: 164, ch: 160, st: 'image-rendering:pixelated' }))}
+      ${scene2c('prev', 160, cv(CHAR_PREV, 82, 80, { fy: 78, x: 41, mk: 0, s: 2, cw: 164, ch: 160, st: 'image-rendering:pixelated' }))}
       <div class="lb">${tx('menu_char_' + CK[CHAR_PREV] + '_name')}</div>
       <div class="t13">${tx('menu_char_' + CK[CHAR_PREV] + '_bio')}</div>
       ${thumbs(CHAR_PREV, 'prevchar').replace(`data-id="${MY_CHAR}"`, `data-id="${MY_CHAR}" data-inuse="1"`)}
@@ -2144,9 +2201,8 @@ SCR.perfil = {
         ${kv('menu_profile_stat_vs_friends', t('menu_hub_record', { wins: st.amigo.v, losses: st.amigo.d }))}
       </div>
       <div class="lg ${Store.ok ? 'rose' : 'err'}">${tx(Store.ok ? 'menu_profile_local_note' : 'menu_profile_no_storage')}</div>
-      <div class="push"></div>
-      <button class="b dng" data-a="delprofile">${tx('menu_profile_delete')}</button>
-      <button class="b sec" data-a="editname">${tx('menu_profile_edit')}</button>
+      <div class="optfoot"><button class="b dng" data-a="delprofile">${tx('menu_profile_delete')}</button>
+      <button class="b sec" data-a="editname">${tx('menu_profile_edit')}</button></div>
     </div>${panel({ back: true, pri: ['menu_profile_history', 'gohist'] })}`;
   },
 };
@@ -2179,8 +2235,8 @@ SCR.opcoes = {
       ${sw('menu_opt_sound', pref.on, 'optsound')}${vol('menu_opt_music', 'volmusic', pref.music)}${vol('menu_opt_sfx', 'volsfx', pref.sfx)}
       <div class="lb" style="margin-top:calc(var(--u)*4)">${tx('menu_opt_sec_comfort')}</div>
       ${sw('menu_opt_shake', !!COMFORT.shake, 'optshake', 'menu_opt_shake_sub')}${sw('menu_opt_flash', !!COMFORT.flash, 'optflash', 'menu_opt_flash_sub')}${sw('menu_opt_motion', !!COMFORT.motion, 'optmotion', 'menu_opt_motion_sub')}
-      <button class="row" data-a="gocred" style="margin-top:calc(var(--u)*4)"><span class="t13">${tx('menu_opt_credits')}</span><span class="lb">&gt;</span></button>
-      <div class="push"></div><button class="b sec" data-a="optreset">${tx('menu_opt_reset')}</button>
+      <div class="optfoot"><button class="row" data-a="gocred" style="margin-top:calc(var(--u)*4)"><span class="t13">${tx('menu_opt_credits')}</span><span class="lb">&gt;</span></button>
+      <div class="push"></div><button class="b sec" data-a="optreset">${tx('menu_opt_reset')}</button></div>
     </div>${panel({ pri: ['menu_global_close', 'back'] })}`;
   },
   after(el) {
@@ -2192,7 +2248,7 @@ SCR.opcoes = {
 SCR.creditos = {
   html: () => `${ttl('menu_cred_title')}<div class="cnt">
       <div class="plate goldb ctr"><div class="lg rose">${tx('menu_cred_by')}</div><div class="lb">${tx('menu_cred_by_name')}</div></div>
-      ${scene2(78, cv('padrao', 82, 76, { fy: 74, x: 41, mk: 0, cw: 82, st: 'left:0' }) + cv('pistola', 82, 76, { fy: 74, x: 41, flip: true, mk: 1, cw: 82, st: 'left:calc(var(--u)*82)' }))}
+      ${scene2c('deco', 78, cv('padrao', 82, 76, { fy: 74, x: 41, mk: 0, cw: 82, st: 'left:0' }) + cv('pistola', 82, 76, { fy: 74, x: 41, flip: true, mk: 1, cw: 82, st: 'left:calc(var(--u)*82)' }))}
       <div class="t13 ctr">${tx('menu_cred_footer')}</div>
       <div class="push"></div>
       <button class="b sec" data-a="golic">${tx('menu_credits_licenses')}</button>
@@ -2212,7 +2268,7 @@ const LIC_FILES = [['Silkscreen', 'OFL-Silkscreen.txt', 'menu_tmp_lic_silk'], ['
 const LIC_DIR = 'licencas/'; // a build copia os OFL-*.txt para licencas/ (web e www/ do APK); se faltar, lê ao lado das fontes
 const LIC_TXT = {};
 SCR.licencas = {
-  html: () => `${ttl('menu_licenses_title')}<div class="cnt">
+  html: () => `${ttl('menu_licenses_title')}<div class="cnt scroll">
       <div class="t13">${tx('menu_licenses_intro')}</div>
       ${LIC_FILES.map(([n, f, k]) => `<div class="plate"><div class="lb">${esc(n)}</div><div class="t13" style="margin:calc(var(--u)*2) 0 calc(var(--u)*4)">${tx(k)}</div><pre class="lic" data-lic="${f}">${LIC_TXT[f] ? esc(LIC_TXT[f]) : ''}</pre></div>`).join('')}
       <div class="plate"><div class="lb">PeerJS 1.5.4</div><pre class="lic">Copyright (c) 2015 Michelle Bu and Eric Zhang, http://peerjs.com
@@ -2248,6 +2304,7 @@ const ACT = {
   back: () => handleBack(),
   sheetyes: () => { const f = NAV.sheetYes; NAV.closeSheet(); if (f) f(); },
   sheetno: () => NAV.closeSheet(),
+  howto: () => NAV.openSheet(`${triCard(false)}<button class="b pri" data-a="sheetno">${tx('menu_global_ok')}</button>`, null, 'info'),
   errpri: () => errGo('pri'), errhome: () => errGo('home'),
   start: () => { play('fight/rematch'); if (firstAccess()) { if (PENDING_ROOM) { openFicha(false, true); NAV.reset(['ficha']); } else startTutorial('first'); } else if (PENDING_ROOM) goJoinLink(); else NAV.reset(['hub']); },
   tutbora: () => tutLeave(TUT.from === 'first' ? 'ficha' : 'jogar'),
