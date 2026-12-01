@@ -17,8 +17,8 @@ async function boot(p, prof) {
 }
 try {
   const h = await page(b, { lang: 'pt-BR' }), g = await page(b, { lang: 'en-US' });
-  await boot(h, { versao: 1, nome: 'Maré do Píer', camarao: 'bigodao', tutorial: 'completo' });
-  await boot(g, { versao: 1, nome: 'Píer Ágil', camarao: 'bigodao', tutorial: 'nunca' });
+  await boot(h, { versao: 1, nome: 'Maré do Píer', camarao: process.env.HOST || 'bigodao', tutorial: 'completo' });
+  await boot(g, { versao: 1, nome: 'Píer Ágil', camarao: process.env.GUEST || 'bigodao', tutorial: 'nunca' });
   await h.goto(BASE); await h.waitFor(`${C} && ${C}.NAV.top()==='titulo'`, 30000); await sleep(300);
   await h.tap(195, 500); await top(h, 'hub');
   await act(h, 'goplay'); await top(h, 'jogar'); await act(h, 'mkroom'); await top(h, 'sala');
@@ -71,7 +71,7 @@ try {
   await h.shot(`${OUT}/online_resultado_anfitriao.png`); await g.shot(`${OUT}/online_resultado_convidado.png`);
   R.result_text = { host: await h.eval(`document.querySelector('#result').innerText.replace(/\\n+/g,' | ')`), guest: await g.eval(`document.querySelector('#result').innerText.replace(/\\n+/g,' | ')`) };
   R.hist = { host: await h.eval(`${C}.HIST[0]`), guest: await g.eval(`${C}.HIST[0]`) };
-  const W = `(() => { const W = window.__v04, A = window.__camarao.A.log; return { viol: W.viol.length, ono: W.ono, blocked: A.filter(e => e.k === 'blocked').length }; })()`;
+  const W = `(() => { const W = window.__v04, A = window.__camarao.A.log; return { viol: W.viol.length, overlap: W.overlap, ono: W.ono, blocked: A.filter(e => e.k === 'blocked').length }; })()`;
   R.v04 = { host: await h.eval(W), guest: await g.eval(W) };
   // revanche e queda do convidado no meio da luta: interrompida para o anfitrião
   await h.tapSel('#result [data-act=rematch]');

@@ -87,7 +87,7 @@ if (ASSETS) {
   // Logo em arte (v0.3.1): pilha e linha, PT e EN, nas três escalas
   for (const id of ['bate-casca', 'shell-spat']) for (const v of ['pilha', 'linha']) for (const sc of ['1x', 'x2', 'x4']) want.push(`assets/arte/v0.3-menu/logo/logo_${id}_${v}_${sc}.png`);
   // v0.4 (DEC-011): corpos com forte_antecipa_2, retratos do placar, rádio, despertador e onomatopeias
-  for (const id of ['padrao', 'rosinha', 'bigodao', 'pistola']) for (const s of ['.json', '.png', '_p2.png']) { want.push(`assets/arte/v0.4-extras/camarao_${id}_sheet${s}`); want.push(`assets/arte/v0.4-extras/expressoes_${id}${s}`); }
+  for (const id of ['padrao', 'rosinha', 'bigodao', 'pistola']) for (const s of ['.json', '.png', '_p2.png']) { want.push(`assets/arte/v0.5-elenco/sheets/camarao_${id}_sheet_80${s}`); want.push(`assets/arte/v0.5-elenco/expressoes/expressoes_${id}_v05${s}`); }
   for (const s of ['ui_extras_sheet', 'fx_extras_sheet']) for (const e of ['.json', '.png']) want.push(`assets/arte/v0.4-extras/${s}${e}`);
   for (const e of ['.json', '.png']) want.push(`assets/arte/v0.4-extras/fx_onomatopeias_sheet${e}`);
   // cenário animado (nota v0.4, seção 6): 12 camadas

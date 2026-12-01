@@ -65,3 +65,12 @@ Arte em `assets/arte/v0.4-extras/` (nota do Diretor de Arte na base): corpos com
 - **Escala dos corpos:** `CHAR_SCALE` (inteira), ponto único para o elenco redesenhado.
 - **Teste:** `node v0.3/testes/t_v04.mjs http://127.0.0.1:8770/teste/ /tmp/prints` (4 oponentes até o nocaute, vigia de nada antes da revelação, FPS). O `t_online.mjs` usa o mesmo vigia (`vigia_v04.mjs`).
 - **/v0.1/:** o `pages.yml` copia a pasta `v0.1/` para o site, sem build.
+
+## Elenco v0.5 em 80 px (aprovado em 01/12/2026)
+
+Sheets em `assets/arte/v0.5-elenco/sheets/camarao_<id>_sheet_80.*` e retratos em `assets/arte/v0.5-elenco/expressoes/expressoes_<id>_v05.*` (célula 80x80, pivô (40,79), mesmos 11 quadros e estados do v0.4; paletas P1/P2 lidas do JSON novo). `CHAR_SCALE` continua 1: tamanho e pivô vêm do JSON.
+
+- **Arena:** pivôs em x 54 e 126 (`FIGHTER_X`), como nas telas da rodada 4 do Diretor de Arte. O avanço do golpe usa a borda da frente máxima da animação inteira e pode recuar até 6 px (forte x forte: os dois socos de 38 px não cabem nos 72 px). O vigia mede a sobreposição dos corpos (`overlap`, em px lógicos; > 0 = sobreposto).
+- **Menu:** cenas de sprite com 76 px de altura, prévia do seletor em 82x80 (x2), miniaturas enquadradas pelo topo do corpo (`head` no `cv`) e ícone 16x16 recortado do retrato neutro (`FACE_ICON`).
+- **Trocar um personagem:** basta substituir os 3 arquivos do sheet e os 3 dos retratos com os mesmos nomes.
+- **Testes:** `t_v04.mjs` (solo, `CPU=4` para FPS), `HOST=bigodao GUEST=pistola node t_online.mjs ...` (personagens diferentes) e `t_v05_telas.mjs URL PASTA meu oponente` (prints do menu e da luta).

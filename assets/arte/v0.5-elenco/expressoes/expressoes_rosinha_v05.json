@@ -1,0 +1,81 @@
+{
+  "versao": "0.5",
+  "substitui": "v0.4-extras/expressoes_rosinha.json (mesmos nomes, celula e indices)",
+  "personagem": "rosinha",
+  "imagem": "expressoes_rosinha_v05.png",
+  "imagem_p2": "expressoes_rosinha_v05_p2.png",
+  "celula": {
+    "w": 24,
+    "h": 24
+  },
+  "virado_para": "direita",
+  "quadros": [
+    {
+      "name": "neutro",
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    },
+    {
+      "name": "bravo",
+      "x": 24,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    },
+    {
+      "name": "feliz",
+      "x": 48,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    },
+    {
+      "name": "convencido",
+      "x": 72,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    },
+    {
+      "name": "dor",
+      "x": 96,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    },
+    {
+      "name": "nocaute",
+      "x": 120,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    }
+  ],
+  "uso": "retrato no placar, ao lado da placa de vida; espelhar para o jogador da direita",
+  "paleta": "mesmos indices do corpo (1..8): usar a P1 ou a P2 do sheet de 80 px do personagem",
+  "paleta_p1": [
+    "transparente",
+    "#2A1431",
+    "#86234C",
+    "#D0457A",
+    "#FFE3EE",
+    "#FFE86E",
+    "#D99A1F",
+    "#6FD49A",
+    "#FFFBE0"
+  ],
+  "paleta_p2": [
+    "transparente",
+    "#2A1431",
+    "#175A55",
+    "#2E8F84",
+    "#E2FFF8",
+    "#FFE86E",
+    "#D99A1F",
+    "#FF9AC0",
+    "#FFFBE0"
+  ],
+  "filtro": "nearest, escala inteira"
+}

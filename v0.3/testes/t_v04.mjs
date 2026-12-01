@@ -46,7 +46,7 @@ try {
     const fight = { opp, chars: await p.eval(`${C}.G.chars`), names: await p.eval(`${C}.G.P.map(p=>p.name)`), rounds: 0 };
     const seq = fi % 2 ? ['fraco', 'forte', 'bloqueio'] : ['forte', 'bloqueio', 'fraco'];
     let n = 0; const t0 = Date.now();
-    while (Date.now() - t0 < 120000 * CPU) {
+    while (Date.now() - t0 < 300000 * CPU) {
       const st = await p.eval(`({ph:${C}.G.phase, ready:${C}.G.P[0].ready, ono:${C}.FX.filter(x=>x.kind==='ono').map(x=>[x.key,Math.round(x.t)]), faces:${C}.F.map(f=>f.face)})`);
       const o = st.ono[0];
       if (o && !shot[o[0]] && o[1] > 60 && o[1] < 200) { await p.shot(`${OUT}/v04b_luta_${o[0]}.png`); shot[o[0]] = true; R.prints.push(`v04b_luta_${o[0]}.png`); R['print_' + o[0]] = st; }
@@ -61,7 +61,7 @@ try {
     if (await p.eval(`!!document.querySelector('#rating.show')`)) await p.tapSel('[data-rate=skip]');
     await top(p, 'jogar'); await act(p, 'back'); await top(p, 'hub');
   }
-  R.watch = await p.eval(`(() => { const W = window.__v04; return { arena: Object.assign({}, W.arena, { lastAt: undefined }), viol: W.viol.slice(0, 20), nviol: W.viol.length, kinds: W.viol.reduce((a, v) => (a[v.k + ":" + (v.pose || v.face || v.kind)] = (a[v.k + ":" + (v.pose || v.face || v.kind)] || 0) + 1, a), {}), ono: W.ono, faces: W.faces, forteFrames: Object.fromEntries(Object.entries(W.forteFrames).map(([k, v]) => [k, Object.keys(v).map(Number)])), ringing: W.ringing, fps: (() => { const d = W.dts.slice().sort((a, b) => a - b), avg = d.reduce((a, b) => a + b, 0) / d.length; return { quadros: d.length, media_fps: +(1000 / avg).toFixed(1), p95_ms: +d[Math.floor(d.length * 0.95)].toFixed(1), acima_33ms: d.filter(x => x > 33.4).length }; })(), talking: W.talking, tonto: W.tonto }; })()`);
+  R.watch = await p.eval(`(() => { const W = window.__v04; return { overlap: W.overlap, arena: Object.assign({}, W.arena, { lastAt: undefined }), viol: W.viol.slice(0, 20), nviol: W.viol.length, kinds: W.viol.reduce((a, v) => (a[v.k + ":" + (v.pose || v.face || v.kind)] = (a[v.k + ":" + (v.pose || v.face || v.kind)] || 0) + 1, a), {}), ono: W.ono, faces: W.faces, forteFrames: Object.fromEntries(Object.entries(W.forteFrames).map(([k, v]) => [k, Object.keys(v).map(Number)])), ringing: W.ringing, fps: (() => { const d = W.dts.slice().sort((a, b) => a - b), avg = d.reduce((a, b) => a + b, 0) / d.length; return { quadros: d.length, media_fps: +(1000 / avg).toFixed(1), p95_ms: +d[Math.floor(d.length * 0.95)].toFixed(1), acima_33ms: d.filter(x => x > 33.4).length }; })(), talking: W.talking, tonto: W.tonto }; })()`);
   R.audio = await p.eval(`(() => { const L = ${C}.A.log; const out = []; let rev = {}; for (const e of L) { if (e.k === 'mark' && e.ev === 'reveal') rev[e.round] = 1; if (e.k === 'mark' && e.ev === 'lockin') rev[e.round] = 0; if (e.k === 'play' && /^fight\\/(swing|hit|block|clash|whiff)/.test(e.ev) && !rev[e.round]) out.push(e); } return { blocked: L.filter(e => e.k === 'blocked').length, antes: out, plays: L.filter(e => e.k === 'play').length }; })()`);
   R.errors = p.errors; R.bad = p.bad;
   // Reduzir movimento: um celular que pede menos movimento abre com a opção ligada e o cenário parado

@@ -1,0 +1,81 @@
+{
+  "versao": "0.5",
+  "substitui": "v0.4-extras/expressoes_bigodao.json (mesmos nomes, celula e indices)",
+  "personagem": "bigodao",
+  "imagem": "expressoes_bigodao_v05.png",
+  "imagem_p2": "expressoes_bigodao_v05_p2.png",
+  "celula": {
+    "w": 24,
+    "h": 24
+  },
+  "virado_para": "direita",
+  "quadros": [
+    {
+      "name": "neutro",
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    },
+    {
+      "name": "bravo",
+      "x": 24,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    },
+    {
+      "name": "feliz",
+      "x": 48,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    },
+    {
+      "name": "convencido",
+      "x": 72,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    },
+    {
+      "name": "dor",
+      "x": 96,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    },
+    {
+      "name": "nocaute",
+      "x": 120,
+      "y": 0,
+      "w": 24,
+      "h": 24
+    }
+  ],
+  "uso": "retrato no placar, ao lado da placa de vida; espelhar para o jogador da direita",
+  "paleta": "mesmos indices do corpo (1..8): usar a P1 ou a P2 do sheet de 80 px do personagem",
+  "paleta_p1": [
+    "transparente",
+    "#2A1431",
+    "#6E3E16",
+    "#A8682A",
+    "#FFD9A0",
+    "#FFE86E",
+    "#D99A1F",
+    "#E0443C",
+    "#FFFBE0"
+  ],
+  "paleta_p2": [
+    "transparente",
+    "#2A1431",
+    "#2A4378",
+    "#4A6FB0",
+    "#D6E6FF",
+    "#FFE86E",
+    "#D99A1F",
+    "#FF8A3D",
+    "#FFFBE0"
+  ],
+  "filtro": "nearest, escala inteira"
+}

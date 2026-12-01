@@ -1,0 +1,383 @@
+{
+  "versao": "0.5",
+  "substitui": "v0.4-extras/camarao_rosinha_sheet.json (celula 64 -> 80; mesmos nomes de quadros e estados)",
+  "personagem": "rosinha",
+  "nome": "Rosinha Casca Grossa",
+  "imagem": "camarao_rosinha_sheet_80.png",
+  "imagem_p2": "camarao_rosinha_sheet_80_p2.png",
+  "celula": {
+    "w": 80,
+    "h": 80
+  },
+  "grade": {
+    "colunas": 5,
+    "linhas": 3
+  },
+  "virado_para": "direita",
+  "pivo": {
+    "x": 40,
+    "y": 79,
+    "nota": "x=40 e o centro da celula, entre os pes; y=79 e a base da sola"
+  },
+  "desenhar": "x_tela = (mundo_x - 40) * escala ; y_tela = (chao_y - 79) * escala ; flip horizontal para quem olha para a esquerda",
+  "arena": "pivos dos lutadores em x 54 e 126 (72 px entre eles), no ringue de 180 px de largura logica",
+  "estados": {
+    "parado": {
+      "quadros": [
+        0,
+        1
+      ],
+      "loop": true,
+      "fps": 2.5,
+      "nota": "gingado: o quadro 2 dobra os joelhos e balanca 1 px"
+    },
+    "soco_fraco": {
+      "quadros": [
+        2,
+        3
+      ],
+      "loop": false,
+      "fps": 10,
+      "hold_last": true
+    },
+    "soco_forte": {
+      "quadros": [
+        4,
+        10,
+        5,
+        6
+      ],
+      "loop": false,
+      "fps": 8,
+      "hold_last": true
+    },
+    "bloqueio": {
+      "quadros": [
+        7
+      ],
+      "loop": false,
+      "fps": 0,
+      "hold_last": true
+    },
+    "tomar_golpe": {
+      "quadros": [
+        8
+      ],
+      "loop": false,
+      "fps": 0,
+      "hold_last": true
+    },
+    "nocaute": {
+      "quadros": [
+        9
+      ],
+      "loop": false,
+      "fps": 0,
+      "hold_last": true
+    }
+  },
+  "quadros": [
+    {
+      "i": 0,
+      "name": "parado_1",
+      "state": "parado",
+      "x": 0,
+      "y": 0,
+      "w": 80,
+      "h": 80,
+      "duration_ms": 400,
+      "anchors": {
+        "head": [
+          45,
+          30
+        ],
+        "glove_front": [
+          54,
+          42
+        ],
+        "glove_back": [
+          51,
+          45
+        ]
+      }
+    },
+    {
+      "i": 1,
+      "name": "parado_2",
+      "state": "parado",
+      "x": 80,
+      "y": 0,
+      "w": 80,
+      "h": 80,
+      "duration_ms": 400,
+      "anchors": {
+        "head": [
+          47,
+          32
+        ],
+        "glove_front": [
+          55,
+          46
+        ],
+        "glove_back": [
+          53,
+          49
+        ]
+      }
+    },
+    {
+      "i": 2,
+      "name": "fraco_antecipa",
+      "state": "soco_fraco",
+      "x": 160,
+      "y": 0,
+      "w": 80,
+      "h": 80,
+      "duration_ms": 70,
+      "anchors": {
+        "head": [
+          42,
+          31
+        ],
+        "glove_front": [
+          46,
+          47
+        ],
+        "glove_back": [
+          47,
+          46
+        ]
+      }
+    },
+    {
+      "i": 3,
+      "name": "fraco_golpe",
+      "state": "soco_fraco",
+      "x": 240,
+      "y": 0,
+      "w": 80,
+      "h": 80,
+      "duration_ms": 180,
+      "anchors": {
+        "head": [
+          49,
+          30
+        ],
+        "glove_front": [
+          65,
+          44
+        ],
+        "glove_back": [
+          55,
+          44
+        ]
+      }
+    },
+    {
+      "i": 4,
+      "name": "forte_antecipa",
+      "state": "soco_forte",
+      "x": 320,
+      "y": 0,
+      "w": 80,
+      "h": 80,
+      "duration_ms": 110,
+      "anchors": {
+        "head": [
+          38,
+          32
+        ],
+        "glove_front": [
+          44,
+          47
+        ],
+        "glove_back": [
+          22,
+          33
+        ]
+      }
+    },
+    {
+      "i": 5,
+      "name": "forte_golpe",
+      "state": "soco_forte",
+      "x": 0,
+      "y": 80,
+      "w": 80,
+      "h": 80,
+      "duration_ms": 110,
+      "anchors": {
+        "head": [
+          52,
+          30
+        ],
+        "glove_front": [
+          53,
+          54
+        ],
+        "glove_back": [
+          66,
+          30
+        ]
+      }
+    },
+    {
+      "i": 6,
+      "name": "forte_segura",
+      "state": "soco_forte",
+      "x": 80,
+      "y": 80,
+      "w": 80,
+      "h": 80,
+      "duration_ms": 200,
+      "anchors": {
+        "head": [
+          54,
+          30
+        ],
+        "glove_front": [
+          56,
+          39
+        ],
+        "glove_back": [
+          65,
+          54
+        ]
+      }
+    },
+    {
+      "i": 7,
+      "name": "bloqueio",
+      "state": "bloqueio",
+      "x": 160,
+      "y": 80,
+      "w": 80,
+      "h": 80,
+      "duration_ms": 0,
+      "anchors": {
+        "head": [
+          41,
+          34
+        ],
+        "glove_front": [
+          51,
+          40
+        ],
+        "glove_back": [
+          51,
+          53
+        ]
+      }
+    },
+    {
+      "i": 8,
+      "name": "tomar_golpe",
+      "state": "tomar_golpe",
+      "x": 240,
+      "y": 80,
+      "w": 80,
+      "h": 80,
+      "duration_ms": 0,
+      "anchors": {
+        "head": [
+          36,
+          31
+        ],
+        "glove_front": [
+          45,
+          59
+        ],
+        "glove_back": [
+          21,
+          51
+        ]
+      }
+    },
+    {
+      "i": 9,
+      "name": "nocaute",
+      "state": "nocaute",
+      "x": 320,
+      "y": 80,
+      "w": 80,
+      "h": 80,
+      "duration_ms": 0,
+      "anchors": {
+        "head": [
+          40,
+          36
+        ],
+        "glove_front": [
+          46,
+          67
+        ],
+        "glove_back": [
+          30,
+          66
+        ]
+      }
+    },
+    {
+      "i": 10,
+      "name": "forte_antecipa_2",
+      "state": "soco_forte",
+      "x": 0,
+      "y": 160,
+      "w": 80,
+      "h": 80,
+      "duration_ms": 110,
+      "anchors": {
+        "head": [
+          33,
+          35
+        ],
+        "glove_front": [
+          38,
+          46
+        ],
+        "glove_back": [
+          12,
+          29
+        ]
+      }
+    }
+  ],
+  "novidades": [
+    "calcao de boxe novo: cos largo com cordao, trapezio aberto nas pernas, faixa lateral, dobras",
+    "detalhe: listra dupla no calcao, rebites, ombreira e protetor bucal"
+  ],
+  "paleta_indices": {
+    "0": "transparente",
+    "1": "contorno",
+    "2": "corpo_sombra",
+    "3": "corpo_base",
+    "4": "ventre e cos",
+    "5": "luva_base e cordao",
+    "6": "luva_sombra",
+    "7": "calcao_e_botas",
+    "8": "luva_brilho e detalhes claros"
+  },
+  "paleta_p1": [
+    "transparente",
+    "#2A1431",
+    "#86234C",
+    "#D0457A",
+    "#FFE3EE",
+    "#FFE86E",
+    "#D99A1F",
+    "#6FD49A",
+    "#FFFBE0"
+  ],
+  "paleta_p2": [
+    "transparente",
+    "#2A1431",
+    "#175A55",
+    "#2E8F84",
+    "#E2FFF8",
+    "#FFE86E",
+    "#D99A1F",
+    "#FF9AC0",
+    "#FFFBE0"
+  ],
+  "filtro": "nearest, sem mipmap, escala inteira"
+}

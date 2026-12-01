@@ -313,7 +313,9 @@ const validChar = id => CHAR_IDS.includes(id) ? id : 'padrao';
 const SHEET_FALLBACK = ART + 'camarao_sheet.json';
 // v0.4 (DEC-011): sheets com o quadro 10 forte_antecipa_2; quadros 0-9 iguais aos do v0.2
 const EXTRAS = 'assets/arte/v0.4-extras/';
-const sheetPath = id => CHAR_SHEETS_V02.includes(id) ? `${EXTRAS}camarao_${id}_sheet.json` : SHEET_FALLBACK;
+// v0.5 (elenco aprovado): célula 80x80, pivô (40,79), mesmos 11 quadros e estados do v0.4; tamanho e pivô vêm do JSON
+const ELENCO = 'assets/arte/v0.5-elenco/';
+const sheetPath = id => CHAR_SHEETS_V02.includes(id) ? `${ELENCO}sheets/camarao_${id}_sheet_80.json` : SHEET_FALLBACK;
 
 // =====================================================================
 // ARMAZENAMENTO: camada única (troca para o Preferences do Capacitor sem mexer nas telas). GD 2.7
@@ -1241,8 +1243,9 @@ function measureFrames(img, frames, px) {
   const x = c.getContext('2d'); x.drawImage(img, 0, 0);
   const d = x.getImageData(0, 0, c.width, c.height).data;
   frames.forEach(q => {
-    let lo = q.w, hi = -1;
-    for (let yy = 0; yy < q.h; yy++) for (let xx = 0; xx < q.w; xx++) if (d[((q.y + yy) * c.width + q.x + xx) * 4 + 3]) { if (xx < lo) lo = xx; if (xx > hi) hi = xx; }
+    let lo = q.w, hi = -1, top = q.h;
+    for (let yy = 0; yy < q.h; yy++) for (let xx = 0; xx < q.w; xx++) if (d[((q.y + yy) * c.width + q.x + xx) * 4 + 3]) { if (xx < lo) lo = xx; if (xx > hi) hi = xx; if (yy < top) top = yy; }
+    q.top = top;
     q.front = hi < 0 ? 0 : hi + 1 - px; q.back = hi < 0 ? 0 : px - lo;
   });
 }
@@ -1269,12 +1272,13 @@ function loadSheet(id) {
   return go(path).catch(e => { console.warn('sheet ' + id + ' indisponível, usando o da v0.1:', e.message); return path === SHEET_FALLBACK ? Promise.reject(e) : go(SHEET_FALLBACK); });
 }
 function loadFaces(id) {
-  const p = `${EXTRAS}expressoes_${id}.json`;
-  return loadJSON(p).then(j => Promise.all([loadImg(EXTRAS + j.imagem), loadImg(EXTRAS + j.imagem_p2)]).then(([a, b]) => {
+  const D = ELENCO + 'expressoes/', p = `${D}expressoes_${id}_v05.json`;
+  return loadJSON(p).then(j => Promise.all([loadImg(D + j.imagem), loadImg(D + j.imagem_p2)]).then(([a, b]) => {
     const idx = {}; j.quadros.forEach(q => idx[q.name] = q); return { img: [a, b], idx };
   })).catch(e => { console.warn('expressões ' + id + ' indisponíveis:', e.message); return null; });
 }
 const FACES = {};
+const FACE_ICON = [4, 2]; // recorte 16x16 do retrato 24x24 no ícone do menu (x, y)
 function assignSkins() {
   const c = G.chars || ['padrao', 'padrao'];
   const sh = c.map(id => SHEETS[id] || SHEETS.padrao);
@@ -1338,7 +1342,9 @@ function doFlash(alpha) {
   lastFlashes.push(t0); screenFlash = alpha;
 }
 function sideOf(i) { return i === G.me ? 0 : 1; }
-function baseX(i) { const xs = (J.ring && J.ring.lutadores_x) || [52, 128]; return xs[sideOf(i)]; }
+// v0.5: pivôs em x 54 e 126 (72 px entre eles), como nas telas da rodada 4 do Diretor de Arte; o ringue_balde v0.1 dizia 52 e 128
+const FIGHTER_X = [54, 126];
+function baseX(i) { return FIGHTER_X[sideOf(i)]; }
 function dirOf_(i) { return sideOf(i) === 0 ? 1 : -1; }
 function screenX(i) { const f = F[i]; return baseX(i) + dirOf_(i) * (Math.round(f.lunge) - Math.round(f.push)); }
 function skinOf(i) { return SKIN[i] || { sh: SHEETS.padrao, pal: i }; }
@@ -1393,11 +1399,14 @@ function animateExchange(a, b, w, dmg, info) {
     const other = mv[1 - i];
     if (w === 1 - i) return;
     const gapX = Math.abs(baseX(1) - baseX(0));
-    const tip = sh.frames[strikeFrame(sh, m)].front * CHAR_SCALE;
+    // v0.5: borda da frente máxima de toda a animação (o quadro seguinte ao golpe pode avançar mais): encosta sem sobrepor
+    const maxFront = (s_, mv_) => Math.max(...animSeq(s_, mv_).frames.map(n => s_.frames[n].front)) * CHAR_SCALE;
+    const tip = maxFront(sh, m);
     let target;
-    if (attack(other) && w === null) target = gapX / 2 - tip + 1;
-    else { const osh = skinOf(1 - i).sh, of = osh.frames[animSeq(osh, other || 'idle').frames[0]]; target = gapX - tip - of.front * CHAR_SCALE + 1; }
-    f.lungeMax = clamp(Math.round(target), 0, 40);
+    if (attack(other) && w === null) target = Math.floor(gapX / 2) - tip;
+    else { const osh = skinOf(1 - i).sh, oth = other || 'idle'; target = gapX - tip - Math.max(maxFront(osh, oth), maxFront(osh, 'hit')); }
+    // negativo = recua uns px: no forte x forte do elenco v0.5 os dois socos (38 px cada) não cabem nos 72 px entre os pivôs
+    f.lungeMax = clamp(Math.round(target), -6, 40);
     f.lungeAt = strikeStart(sh, m);
   });
   [0, 1].forEach(i => setFace(i, 'bravo'));
@@ -1740,7 +1749,7 @@ function frame() {
       f.poseT += dt;
       if (f.flash > 0) f.flash -= dt;
       const target = (f.lungeMax && f.poseT >= f.lungeAt - 30) ? Math.round(f.lungeMax * clamp((f.poseT - f.lungeAt + 30) / 50, 0, 1)) : 0;
-      if (target >= f.lunge) f.lunge = target; else f.lunge = Math.max(target, f.lunge - dt * 0.08);
+      if (target >= f.lunge || f.lungeMax < 0) f.lunge = target; else f.lunge = Math.max(target, f.lunge - dt * 0.08);
       if (f.push > 0 && f.pose !== 'hit' && f.pose !== 'bloqueio') f.push = Math.max(0, f.push - dt * 0.03);
       if (f.ko) { const s = dt / 1000; f.ko.t += s; f.ko.x += f.ko.vx * s; f.ko.vy += 300 * s; f.ko.y = Math.min(400, f.ko.y + f.ko.vy * s); f.ko.rot += s * 9; }
     }
@@ -1873,7 +1882,7 @@ const backBtn = () => `<button class="bk" data-a="back" aria-label="${tx('menu_g
 function panel(o) { return `<div class="rp">${o.back ? backBtn() : ''}${o.pri ? `<button class="b pri${o.big ? ' big' : ''}" data-a="${o.pri[1]}" ${o.dis ? 'disabled' : ''} id="${o.id || ''}">${tx(o.pri[0])}</button>` : ''}${o.extra || ''}</div>`; }
 const dice = () => '<span class="dice"><i style="left:15%;top:15%"></i><i style="left:65%;top:15%"></i><i style="left:40%;top:40%"></i><i style="left:15%;top:65%"></i><i style="left:65%;top:65%"></i></span>';
 // canvas de sprite: data-c=id, data-fy=pé (y), data-x=pivô x, data-s=escala, data-flip, data-sil, data-mk (marcador)
-const cv = (id, w, h, o = {}) => `<canvas width="${w * (o.s || 1)}" height="${h * (o.s || 1)}" style="width:calc(var(--u)*${o.cw || w});height:calc(var(--u)*${o.ch || h})${o.st ? ';' + o.st : ''}" data-c="${id}" data-x="${o.x !== undefined ? o.x : w / 2}" data-fy="${o.fy !== undefined ? o.fy : h - 2}" data-s="${o.s || 1}" ${o.flip ? 'data-flip="1"' : ''} ${o.sil ? 'data-sil="1"' : ''} ${o.mk !== undefined ? `data-mk="${o.mk}"` : ''} ${o.pal ? `data-pal="${o.pal}"` : ''} ${o.cls ? `class="${o.cls}"` : ''}></canvas>`;
+const cv = (id, w, h, o = {}) => `<canvas width="${w * (o.s || 1)}" height="${h * (o.s || 1)}" style="width:calc(var(--u)*${o.cw || w});height:calc(var(--u)*${o.ch || h})${o.st ? ';' + o.st : ''}" data-c="${id}" data-x="${o.x !== undefined ? o.x : w / 2}" data-fy="${o.fy !== undefined ? o.fy : h - 2}" data-s="${o.s || 1}" ${o.flip ? 'data-flip="1"' : ''} ${o.sil ? 'data-sil="1"' : ''} ${o.mk !== undefined ? `data-mk="${o.mk}"` : ''} ${o.pal ? `data-pal="${o.pal}"` : ''} ${o.face ? 'data-face="1"' : ''} ${o.head !== undefined ? `data-head="${o.head}"` : ''} ${o.cls ? `class="${o.cls}"` : ''}></canvas>`;
 function paint(root) {
   $$('canvas[data-c]', root).forEach(c => drawSpriteTo(c, 0));
   $$('canvas[data-ico]', root).forEach(c => { const it = J.uiIdx && uiItem('botao_' + c.dataset.ico + '_normal'); if (!it) return; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(IMG.ui, it.x, it.y, it.w, it.h, 0, 0, 28, 30); });
@@ -1884,8 +1893,11 @@ function drawSpriteTo(c, tms) {
   const sh = SHEETS[c.dataset.c]; if (!sh) return;
   const s = +c.dataset.s, x = c.getContext('2d');
   x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); x.imageSmoothingEnabled = false;
+  // ícone: recorte do retrato neutro (24x24) do mesmo camarão
+  if (c.dataset.face) { const fc = FACES[c.dataset.c], q = fc && fc.idx.neutro; if (q) x.drawImage(fc.img[0], q.x + FACE_ICON[0], q.y + FACE_ICON[1], c.width, c.height, 0, 0, c.width, c.height); return; }
   x.setTransform(s, 0, 0, s, 0, 0);
-  const px = +c.dataset.x, fy = +c.dataset.fy;
+  // data-head: busto enquadrado pelo topo do corpo (o elenco v0.5 tem alturas bem diferentes)
+  const px = +c.dataset.x, fy = c.dataset.head !== undefined ? sh.pivot.y - sh.frames[0].top + +c.dataset.head : +c.dataset.fy;
   if (c.dataset.mk !== undefined && IMG.mark) blitMark(+c.dataset.mk, px - 16, fy - 4, x);
   const n = frameIndex(sh, 'idle', tms || 0), q = sh.frames[n];
   x.translate(px, fy); if (c.dataset.flip) x.scale(-1, 1);
@@ -1906,7 +1918,7 @@ function triCard(footer) {
     ${footer ? `<span class="lg cream" style="left:calc(var(--u)*4);right:calc(var(--u)*4);text-align:center;top:calc(var(--u)*102)">${tx('tut.card.footer')}</span>` : ''}
   </div>`;
 }
-const thumbs = (sel, act) => `<div class="thumbs" role="radiogroup">${CHAR_IDS.map(id => `<button class="thumb${id === sel ? ' sel' : ''}" data-a="${act}" data-id="${id}" role="radio" aria-checked="${id === sel}" aria-label="${esc(charName(id))}">${cv(id, 38, 46, { fy: 52, x: 19 })}</button>`).join('')}</div>`;
+const thumbs = (sel, act) => `<div class="thumbs" role="radiogroup">${CHAR_IDS.map(id => `<button class="thumb${id === sel ? ' sel' : ''}" data-a="${act}" data-id="${id}" role="radio" aria-checked="${id === sel}" aria-label="${esc(charName(id))}">${cv(id, 38, 46, { head: 2, x: 12 })}</button>`).join('')}</div>`;
 const scene2 = (h, inner) => `<div class="scene" style="height:calc(var(--u)*${h})">${inner}</div>`;
 
 // ---------- Telas ----------
@@ -1945,7 +1957,7 @@ SCR.ficha = {
       <div class="lb">${tx('menu_first_char_label')}</div>
       ${thumbs(F_.char, 'fichachar')}
       <div class="lg rose">${tx('menu_char_sub')}</div>
-      ${scene2(56, cv(F_.char, 164, 54, { fy: 50, x: 82, mk: 0 }) + `<div class="nameplate" style="top:calc(var(--u)*2)">${esc(charShort(F_.char))}</div>`)}
+      ${scene2(78, cv(F_.char, 164, 76, { fy: 74, x: 82, mk: 0 }) + `<div class="nameplate" style="top:calc(var(--u)*2)">${esc(charShort(F_.char))}</div>`)}
     </div>${panel({ back: F_.edit, pri: [F_.edit ? 'menu_profile_save' : 'menu_first_confirm', 'fichaok'], dis: !!err, id: 'fichaok' })}`;
   },
   after(el) {
@@ -1994,7 +2006,7 @@ SCR.hub = {
       <div class="nameplate" style="top:calc(var(--u)*${gy + 4})">${esc(charShort(MY_CHAR))}</div>
       <div class="rp" style="height:calc(var(--u)*(146 + var(--PH) - 84))">
         <div style="position:absolute;left:calc(var(--u)*8);top:calc(var(--u)*8);display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*4) calc(var(--u)*8)">
-          ${sc('menu_hub_fighter', 'gochar', cv(MY_CHAR, 16, 16, { fy: 34, x: 8, cw: 16, ch: 16 }))}${sc('menu_hub_profile', 'goprofile', '')}
+          ${sc('menu_hub_fighter', 'gochar', cv(MY_CHAR, 16, 16, { face: 1, cw: 16, ch: 16 }))}${sc('menu_hub_profile', 'goprofile', '')}
           <div style="position:relative">${sc('menu_hub_practice', 'gotut', '<b class="lb" style="color:var(--bkhi)">?</b>')}${badge}</div>${sc('menu_hub_settings', 'goopts', '')}
         </div>
         <button class="b pri big" data-a="goplay" style="position:absolute;left:calc(var(--u)*8);top:calc(var(--u)*72);width:calc(var(--u)*164)">${tx('menu_hub_play')}</button>
@@ -2009,7 +2021,7 @@ SCR.jogar = {
     return `${ttl('menu_play_title')}<div class="cnt">
       ${off ? `<div class="banner lg">${tx('menu_play_offline')}</div>` : ''}
       <div class="lb ctr">${tx('menu_play_question')}</div>
-      ${scene2(56, cv(MY_CHAR, 82, 54, { fy: 50, x: 41, mk: 0, cw: 82, st: 'left:0' }) + cv('padrao', 82, 54, { fy: 50, x: 41, flip: true, sil: true, cw: 82, st: 'left:calc(var(--u)*82)' }) + '<b class="logo" style="position:absolute;left:calc(var(--u)*118);top:calc(var(--u)*2)">?</b>')}
+      ${scene2(78, cv(MY_CHAR, 82, 76, { fy: 74, x: 41, mk: 0, cw: 82, st: 'left:0' }) + cv('padrao', 82, 76, { fy: 74, x: 41, flip: true, sil: true, cw: 82, st: 'left:calc(var(--u)*82)' }) + '<b class="logo" style="position:absolute;left:calc(var(--u)*118);top:calc(var(--u)*2)">?</b>')}
       <div class="lb ctr" style="margin-top:calc(var(--u)*4)">${tx('menu_play_friend')}</div>
       <div class="t13 ctr">${tx('menu_friend_body')}</div>
       <div class="push"></div>
@@ -2096,7 +2108,7 @@ SCR.bot = {
   html: () => `${ttl('menu_cpu_title')}<div class="cnt">
       <div class="lg cream ctr">${tx('menu_cpu_sub')}</div>
       ${CPU_IDS.map(id => `<button class="card${id === CPU_SEL ? ' sel' : ''}" data-a="pickcpu" data-id="${id}" role="radio" aria-checked="${id === CPU_SEL}">
-        <div class="lb" style="margin-bottom:calc(var(--u)*2)">${tx('menu_char_' + CK[id] + '_name')}</div>${cv(id, 40, 46, { fy: 50, x: 20, flip: true })}<div class="t13">${tx('menu_char_' + CK[id] + '_bio')}</div></button>`).join('')}
+        <div class="lb" style="margin-bottom:calc(var(--u)*2)">${tx('menu_char_' + CK[id] + '_name')}</div>${cv(id, 40, 46, { head: 2, x: 26, flip: true })}<div class="t13">${tx('menu_char_' + CK[id] + '_bio')}</div></button>`).join('')}
       <div class="push"></div><button class="b sec" data-a="randcpu">${tx('menu_cpu_random')}</button>
     </div>${panel({ back: true, pri: ['menu_cpu_fight', 'fightcpu'] })}`,
 };
@@ -2104,7 +2116,7 @@ SCR.bot = {
 let CHAR_PREV = 'padrao', charAnim = null;
 SCR.camarao = {
   html: () => `${ttl('menu_char_title')}<div class="cnt">
-      ${scene2(132, cv(CHAR_PREV, 82, 66, { fy: 62, x: 41, mk: 0, s: 2, cw: 164, ch: 132, st: 'image-rendering:pixelated' }))}
+      ${scene2(160, cv(CHAR_PREV, 82, 80, { fy: 78, x: 41, mk: 0, s: 2, cw: 164, ch: 160, st: 'image-rendering:pixelated' }))}
       <div class="lb">${tx('menu_char_' + CK[CHAR_PREV] + '_name')}</div>
       <div class="t13">${tx('menu_char_' + CK[CHAR_PREV] + '_bio')}</div>
       ${thumbs(CHAR_PREV, 'prevchar').replace(`data-id="${MY_CHAR}"`, `data-id="${MY_CHAR}" data-inuse="1"`)}
@@ -2121,7 +2133,7 @@ SCR.perfil = {
     const mv = ['fraco', 'bloqueio', 'forte']; const tot = mv.reduce((a, m) => a + (st.golpes[m] || 0), 0);
     const best = mv.reduce((a, m) => (st.golpes[m] || 0) > (st.golpes[a] || 0) ? m : a, 'fraco');
     return `${ttl('menu_profile_title')}<div class="cnt">
-      <div class="plate flexr" style="padding:calc(var(--u)*3) calc(var(--u)*4)">${cv(MY_CHAR, 16, 16, { fy: 34, x: 8 })}<div style="flex:1;min-width:0"><div class="lg rose">${tx('menu_profile_name_label')}</div><div class="lb" id="profname">${esc(myName())}</div></div>
+      <div class="plate flexr" style="padding:calc(var(--u)*3) calc(var(--u)*4)">${cv(MY_CHAR, 16, 16, { face: 1 })}<div style="flex:1;min-width:0"><div class="lg rose">${tx('menu_profile_name_label')}</div><div class="lb" id="profname">${esc(myName())}</div></div>
         <button class="ic" data-a="editname" style="width:calc(var(--u)*24);height:calc(var(--u)*26)" aria-label="${tx('menu_profile_edit')}"><span style="position:absolute;left:calc(var(--u)*10);top:calc(var(--u)*3);width:calc(var(--u)*3);height:calc(var(--u)*16);background:var(--sky5);transform:rotate(45deg)"></span></button></div>
       <div class="nums">${[['menu_profile_stat_fights', st.lutas], ['menu_profile_stat_wins', st.v], ['menu_profile_stat_losses', st.d]].map(([k, v]) => `<div class="plate"><b>${v}</b><span class="lg cream">${tx(k)}</span></div>`).join('')}</div>
       <div class="plate" style="display:flex;flex-direction:column;gap:calc(var(--u)*2)">
@@ -2180,7 +2192,7 @@ SCR.opcoes = {
 SCR.creditos = {
   html: () => `${ttl('menu_cred_title')}<div class="cnt">
       <div class="plate goldb ctr"><div class="lg rose">${tx('menu_cred_by')}</div><div class="lb">${tx('menu_cred_by_name')}</div></div>
-      ${scene2(56, cv('padrao', 82, 54, { fy: 50, x: 41, mk: 0, cw: 82, st: 'left:0' }) + cv('pistola', 82, 54, { fy: 50, x: 41, flip: true, mk: 1, cw: 82, st: 'left:calc(var(--u)*82)' }))}
+      ${scene2(78, cv('padrao', 82, 76, { fy: 74, x: 41, mk: 0, cw: 82, st: 'left:0' }) + cv('pistola', 82, 76, { fy: 74, x: 41, flip: true, mk: 1, cw: 82, st: 'left:calc(var(--u)*82)' }))}
       <div class="t13 ctr">${tx('menu_cred_footer')}</div>
       <div class="push"></div>
       <button class="b sec" data-a="golic">${tx('menu_credits_licenses')}</button>

@@ -23,6 +23,13 @@ export const WATCH = `(() => {
       A.lastAt = c.ARENA.at; A.lastPh = G.mode ? G.phase : '';
       c.ARENA.crabs.forEach(k => { if (k.st !== 'ginga') A.crabs[k.st] = (A.crabs[k.st] || 0) + 1; });
     }
+    // v0.5: sobreposição dos corpos (px lógicos), pela borda da frente medida em cada quadro desenhado
+    if (G.mode && c.SKIN && c.F.every(f => f.lastFrame !== undefined) && !c.F.some(f => f.ko)) {
+      const e = [0, 1].map(i => { const sh = c.SKIN[i].sh, q = sh.frames[c.F[i].lastFrame]; return { x: c.screenX(i), fr: q.front * c.CHAR_SCALE, side: c.screenX(i) < c.screenX(1 - i) ? 0 : 1 }; });
+      const l = e.find(v => v.side === 0) || e[0], r = e.find(v => v.side === 1) || e[1];
+      const ov = Math.round((l.x + l.fr) - (r.x - r.fr)), k = c.F.map(f => f.pose).join('-');
+      W.overlap = W.overlap || {}; if (!(k in W.overlap) || ov > W.overlap[k]) W.overlap[k] = ov;
+    }
     if (G.clockRinging) W.ringing++;
     if (c.RADIO.text && performance.now() - c.RADIO.at < c.RADIO.talkMs) W.talking++;
     requestAnimationFrame(w);
