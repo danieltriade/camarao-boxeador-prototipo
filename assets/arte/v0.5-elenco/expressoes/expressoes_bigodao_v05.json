@@ -1,5 +1,5 @@
 {
-  "versao": "0.5",
+  "versao": "0.5-r5",
   "substitui": "v0.4-extras/expressoes_bigodao.json (mesmos nomes, celula e indices)",
   "personagem": "bigodao",
   "imagem": "expressoes_bigodao_v05.png",
@@ -54,28 +54,30 @@
     }
   ],
   "uso": "retrato no placar, ao lado da placa de vida; espelhar para o jogador da direita",
-  "paleta": "mesmos indices do corpo (1..8): usar a P1 ou a P2 do sheet de 80 px do personagem",
+  "paleta": "mesmos indices do corpo (1..8; o Bigodao usa tambem o 9 = bigode): usar a P1 ou a P2 do sheet de 80 px do personagem",
   "paleta_p1": [
     "transparente",
     "#2A1431",
-    "#6E3E16",
-    "#A8682A",
-    "#FFD9A0",
+    "#8A3418",
+    "#D4622E",
+    "#FFDCC0",
     "#FFE86E",
     "#D99A1F",
-    "#E0443C",
-    "#FFFBE0"
+    "#6B3FA0",
+    "#FFFBE0",
+    "#45200E"
   ],
   "paleta_p2": [
     "transparente",
     "#2A1431",
-    "#2A4378",
-    "#4A6FB0",
-    "#D6E6FF",
+    "#2A5420",
+    "#4F8A3A",
+    "#E8F6D2",
     "#FFE86E",
     "#D99A1F",
     "#FF8A3D",
-    "#FFFBE0"
+    "#FFFBE0",
+    "#3A2410"
   ],
   "filtro": "nearest, escala inteira"
 }

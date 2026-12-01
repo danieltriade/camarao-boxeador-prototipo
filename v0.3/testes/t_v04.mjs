@@ -36,7 +36,7 @@ try {
   await act(p, 'back'); await top(p, 'hub'); await sleep(300);
   await p.eval(WATCH);
   // 4 oponentes: os 3 do menu + o Ramacão (pelo gancho de teste, o menu v0.3 só lista 3 bots)
-  const opps = ['rosinha', 'bigodao', 'pistola', 'padrao'];
+  const opps = (process.env.OPPS || 'rosinha,bigodao,pistola,padrao').split(',');
   const shot = { pow: !PRINTS, pof: !PRINTS };
   for (const [fi, opp] of opps.entries()) {
     await act(p, 'goplay'); await top(p, 'jogar'); await act(p, 'gocpu'); await top(p, 'bot'); await sleep(300);
