@@ -1,0 +1,157 @@
+{
+  "ordem": 11,
+  "nomes": [
+    "ginga_1",
+    "ginga_2",
+    "pulo_1",
+    "pulo_2",
+    "ooh_1",
+    "ooh_2",
+    "comemora_1",
+    "comemora_2"
+  ],
+  "celula": [
+    9,
+    12
+  ],
+  "posicoes_x": [
+    16,
+    34,
+    56,
+    114,
+    136,
+    156
+  ],
+  "y": "base da celula (linha 11) na linha da borda de tras do balde: y_topo = round(206 + 9*((x+3.5-90)/90)^2) - 12",
+  "estados": {
+    "ginga": {
+      "quadros": [
+        "ginga_1",
+        "ginga_2"
+      ],
+      "fps": 2,
+      "loop": true,
+      "nota": "cada siri comeca num quadro diferente (0 ou 1) para nao marcharem juntos"
+    },
+    "pulo": {
+      "quadros": [
+        "pulo_1",
+        "pulo_2",
+        "pulo_1",
+        "ginga_1"
+      ],
+      "duracao_ms": [
+        80,
+        220,
+        80,
+        0
+      ],
+      "evento": "POW! (forte acertou ou quebrou a defesa)",
+      "nota": "atrasar cada siri 0 a 150 ms (sorteio) e depois voltar ao ginga"
+    },
+    "ooh": {
+      "quadros": [
+        "ooh_1",
+        "ooh_2"
+      ],
+      "fps": 3,
+      "duracao_s": 1.4,
+      "evento": "nocaute"
+    },
+    "comemora": {
+      "quadros": [
+        "comemora_1",
+        "comemora_2"
+      ],
+      "fps": 4,
+      "duracao_s": 2.5,
+      "evento": "vitoria (tela de resultado)"
+    }
+  },
+  "versao": "0.4",
+  "imagem": "camada_11_siris.png",
+  "quadros": [
+    {
+      "i": 0,
+      "x": 0,
+      "y": 0,
+      "w": 9,
+      "h": 12
+    },
+    {
+      "i": 1,
+      "x": 10,
+      "y": 0,
+      "w": 9,
+      "h": 12
+    },
+    {
+      "i": 2,
+      "x": 20,
+      "y": 0,
+      "w": 9,
+      "h": 12
+    },
+    {
+      "i": 3,
+      "x": 30,
+      "y": 0,
+      "w": 9,
+      "h": 12
+    },
+    {
+      "i": 4,
+      "x": 40,
+      "y": 0,
+      "w": 9,
+      "h": 12
+    },
+    {
+      "i": 5,
+      "x": 50,
+      "y": 0,
+      "w": 9,
+      "h": 12
+    },
+    {
+      "i": 6,
+      "x": 60,
+      "y": 0,
+      "w": 9,
+      "h": 12
+    },
+    {
+      "i": 7,
+      "x": 70,
+      "y": 0,
+      "w": 9,
+      "h": 12
+    }
+  ],
+  "paleta": [
+    "#000000",
+    "#2A1431",
+    "#3A1D4F",
+    "#6E2A63",
+    "#B8435E",
+    "#F2804A",
+    "#FFC45C",
+    "#FFF1B8",
+    "#123F52",
+    "#1C5C6E",
+    "#9BF2E2",
+    "#38C6B2",
+    "#1E8F86",
+    "#0A222C",
+    "#12323E",
+    "#F2CF92",
+    "#C99A62",
+    "#DE4A38",
+    "#9E2C36",
+    "#FFFFFF",
+    "#A39CB8",
+    "#FFEBD0"
+  ],
+  "filtro": "nearest, escala inteira",
+  "coordenadas": "pixels logicos do ringue 180x320 (as mesmas do ringue_balde v0.1)"
+}

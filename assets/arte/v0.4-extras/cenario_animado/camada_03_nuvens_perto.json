@@ -1,0 +1,48 @@
+{
+  "ordem": 3,
+  "pos": [
+    0,
+    0
+  ],
+  "fps": 0,
+  "rolagem_px_por_s": 3,
+  "direcao": "esquerda",
+  "nota": "parallax: o dobro da velocidade das de longe",
+  "versao": "0.4",
+  "imagem": "camada_03_nuvens_perto.png",
+  "quadros": [
+    {
+      "i": 0,
+      "x": 0,
+      "y": 0,
+      "w": 180,
+      "h": 178
+    }
+  ],
+  "paleta": [
+    "#000000",
+    "#2A1431",
+    "#3A1D4F",
+    "#6E2A63",
+    "#B8435E",
+    "#F2804A",
+    "#FFC45C",
+    "#FFF1B8",
+    "#123F52",
+    "#1C5C6E",
+    "#9BF2E2",
+    "#38C6B2",
+    "#1E8F86",
+    "#0A222C",
+    "#12323E",
+    "#F2CF92",
+    "#C99A62",
+    "#DE4A38",
+    "#9E2C36",
+    "#FFFFFF",
+    "#A39CB8",
+    "#FFEBD0"
+  ],
+  "filtro": "nearest, escala inteira",
+  "coordenadas": "pixels logicos do ringue 180x320 (as mesmas do ringue_balde v0.1)"
+}

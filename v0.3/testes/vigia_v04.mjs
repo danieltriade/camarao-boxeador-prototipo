@@ -1,6 +1,6 @@
-// Vigia por quadro (v0.4): registra pose/avanço de golpe, onomatopeia, impacto ou expressão de reação antes da revelação, e o FPS da luta.
+// Vigia por quadro (v0.4): registra o cenário parado na contagem/revelação, as reações dos siris, pose/avanço de golpe, onomatopeia, impacto ou expressão de reação antes da revelação, e o FPS da luta.
 export const WATCH = `(() => {
-  const c = window.__camarao, W = window.__v04 = { viol: [], ono: {}, faces: {}, forteFrames: {}, ringing: 0, talking: 0, tonto: 0, dts: [], last: 0 };
+  const c = window.__camarao, W = window.__v04 = { viol: [], ono: {}, faces: {}, forteFrames: {}, ringing: 0, talking: 0, tonto: 0, dts: [], last: 0, arena: { congelado: 0, andou_congelado: 0, crabs: {}, lastAt: null, lastPh: '' } };
   const REACT = /^(bravo|feliz|dor|convencido|nocaute)$/;
   (function w() {
     const G = c.G, tn = performance.now();
@@ -16,6 +16,13 @@ export const WATCH = `(() => {
     }
     c.FX.forEach(p => { if (p.kind === 'ono') W.ono[p.key] = (W.ono[p.key] || 0) + 1; if (p.kind === 'tonto') W.tonto++; });
     c.F.forEach((f, i) => { W.faces[f.face] = (W.faces[f.face] || 0) + 1; if (f.pose === 'forte' && f.lastFrame !== undefined) { const id = c.SKIN[i].sh.id; (W.forteFrames[id] = W.forteFrames[id] || {})[f.lastFrame] = 1; } });
+    // cenário: o relógio da arena não anda na contagem nem na revelação; reações dos siris
+    if (c.ARENA) {
+      const A = W.arena, fz = G.mode && ['count', 'resolve'].includes(G.phase);
+      if (fz && A.lastAt !== null && ['count', 'resolve'].includes(A.lastPh)) { A.congelado++; if (c.ARENA.at > A.lastAt) A.andou_congelado++; }
+      A.lastAt = c.ARENA.at; A.lastPh = G.mode ? G.phase : '';
+      c.ARENA.crabs.forEach(k => { if (k.st !== 'ginga') A.crabs[k.st] = (A.crabs[k.st] || 0) + 1; });
+    }
     if (G.clockRinging) W.ringing++;
     if (c.RADIO.text && performance.now() - c.RADIO.at < c.RADIO.talkMs) W.talking++;
     requestAnimationFrame(w);

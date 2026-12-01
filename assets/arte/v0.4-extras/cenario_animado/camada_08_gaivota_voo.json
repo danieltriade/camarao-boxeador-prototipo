@@ -1,0 +1,65 @@
+{
+  "ordem": 8,
+  "fps": 6,
+  "loop": true,
+  "sequencia_quadros": [
+    0,
+    1,
+    2,
+    1
+  ],
+  "virada_para": "direita (espelhar quando voar para a esquerda)",
+  "trajeto": "entra por um lado entre y 120 e 150 do ringue (na tela, abaixo do radio) (ceu livre entre o radio e o horizonte), atravessa em 6 a 8 s com ondulacao de 2 px; aparece a cada 20 a 40 s (sorteio). Nunca passar atras do placar, dos retratos ou do radio",
+  "pouso": "1 em cada 3 passagens desce ate o alto da alca: ver camada_10_gaivota_pouso",
+  "versao": "0.4",
+  "imagem": "camada_08_gaivota_voo.png",
+  "quadros": [
+    {
+      "i": 0,
+      "x": 0,
+      "y": 0,
+      "w": 13,
+      "h": 8
+    },
+    {
+      "i": 1,
+      "x": 14,
+      "y": 0,
+      "w": 13,
+      "h": 8
+    },
+    {
+      "i": 2,
+      "x": 28,
+      "y": 0,
+      "w": 13,
+      "h": 8
+    }
+  ],
+  "paleta": [
+    "#000000",
+    "#2A1431",
+    "#3A1D4F",
+    "#6E2A63",
+    "#B8435E",
+    "#F2804A",
+    "#FFC45C",
+    "#FFF1B8",
+    "#123F52",
+    "#1C5C6E",
+    "#9BF2E2",
+    "#38C6B2",
+    "#1E8F86",
+    "#0A222C",
+    "#12323E",
+    "#F2CF92",
+    "#C99A62",
+    "#DE4A38",
+    "#9E2C36",
+    "#FFFFFF",
+    "#A39CB8",
+    "#FFEBD0"
+  ],
+  "filtro": "nearest, escala inteira",
+  "coordenadas": "pixels logicos do ringue 180x320 (as mesmas do ringue_balde v0.1)"
+}

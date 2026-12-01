@@ -1,0 +1,68 @@
+{
+  "ordem": 7,
+  "pos": [
+    0,
+    60
+  ],
+  "fps": 2.5,
+  "loop": true,
+  "nota": "quadros 0,1,2,3 = balanco 0,1,2,1 px nas pontas das folhas",
+  "versao": "0.4",
+  "imagem": "camada_07_coqueiro.png",
+  "quadros": [
+    {
+      "i": 0,
+      "x": 0,
+      "y": 0,
+      "w": 50,
+      "h": 120
+    },
+    {
+      "i": 1,
+      "x": 51,
+      "y": 0,
+      "w": 50,
+      "h": 120
+    },
+    {
+      "i": 2,
+      "x": 102,
+      "y": 0,
+      "w": 50,
+      "h": 120
+    },
+    {
+      "i": 3,
+      "x": 153,
+      "y": 0,
+      "w": 50,
+      "h": 120
+    }
+  ],
+  "paleta": [
+    "#000000",
+    "#2A1431",
+    "#3A1D4F",
+    "#6E2A63",
+    "#B8435E",
+    "#F2804A",
+    "#FFC45C",
+    "#FFF1B8",
+    "#123F52",
+    "#1C5C6E",
+    "#9BF2E2",
+    "#38C6B2",
+    "#1E8F86",
+    "#0A222C",
+    "#12323E",
+    "#F2CF92",
+    "#C99A62",
+    "#DE4A38",
+    "#9E2C36",
+    "#FFFFFF",
+    "#A39CB8",
+    "#FFEBD0"
+  ],
+  "filtro": "nearest, escala inteira",
+  "coordenadas": "pixels logicos do ringue 180x320 (as mesmas do ringue_balde v0.1)"
+}

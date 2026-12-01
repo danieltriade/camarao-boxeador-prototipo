@@ -52,8 +52,6 @@ const dev = profile === 'teste';
 const put = (marker, value) => { const re = new RegExp('/\\*@' + marker + '\\*/[\\s\\S]*?/\\*@\\*/'); if (!re.test(src)) throw new Error('marcador ausente: ' + marker); src = src.replace(re, value); };
 put('DEV_TOOLS', String(dev));
 put('BUILD', String(BUILD_N));
-// Onomatopeias POF!/POW! (v0.4): liga o sheet só se o Diretor de Arte já entregou; senão o jogo usa o PÁ! nas três
-put('ONO', String(fs.existsSync(path.resolve(opt('assets', path.join(HERE, '..')), 'assets/arte/v0.4-extras/fx_onomatopeias_sheet.json'))));
 put('STR', JSON.stringify(STR).replace(/</g, '\\u003c'));
 // Lista de bloqueio de nomes (regra de 7 pontos do Community): embutida e também copiada como arquivo, para ser trocada sem nova versão na web
 const NAMES_FILE = path.join(HERE, 'config', 'nomes_bloqueados.json');
@@ -91,8 +89,9 @@ if (ASSETS) {
   // v0.4 (DEC-011): corpos com forte_antecipa_2, retratos do placar, rádio, despertador e onomatopeias
   for (const id of ['padrao', 'rosinha', 'bigodao', 'pistola']) for (const s of ['.json', '.png', '_p2.png']) { want.push(`assets/arte/v0.4-extras/camarao_${id}_sheet${s}`); want.push(`assets/arte/v0.4-extras/expressoes_${id}${s}`); }
   for (const s of ['ui_extras_sheet', 'fx_extras_sheet']) for (const e of ['.json', '.png']) want.push(`assets/arte/v0.4-extras/${s}${e}`);
-  // opcional até o Diretor de Arte entregar POF!/POW!; sem ele o jogo usa o PÁ! nas três
-  for (const e of ['.json', '.png']) if (fs.existsSync(path.join(root, `assets/arte/v0.4-extras/fx_onomatopeias_sheet${e}`))) want.push(`assets/arte/v0.4-extras/fx_onomatopeias_sheet${e}`);
+  for (const e of ['.json', '.png']) want.push(`assets/arte/v0.4-extras/fx_onomatopeias_sheet${e}`);
+  // cenário animado (nota v0.4, seção 6): 12 camadas
+  for (const f of fs.readdirSync(path.join(root, 'assets/arte/v0.4-extras/cenario_animado'))) if (/^camada_.*\.(png|json)$/.test(f)) want.push('assets/arte/v0.4-extras/cenario_animado/' + f);
   for (const d of ['assets/audio/v0.1/sfx', 'assets/audio/v0.1/music']) for (const f of fs.readdirSync(path.join(root, d))) want.push(d + '/' + f);
   let n = 0;
   for (const w of want) { const from = path.join(root, w); if (!fs.existsSync(from)) { console.warn('asset ausente:', w); continue; } const to = path.join(OUT, w); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(from, to); n++; }

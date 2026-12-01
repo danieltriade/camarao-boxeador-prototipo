@@ -1,0 +1,162 @@
+{
+  "versao": "0.4",
+  "imagem": "fx_onomatopeias_sheet.png",
+  "paleta": [
+    "#000000",
+    "#2A1431",
+    "#FFFFFF",
+    "#FFF1B8",
+    "#FFC45C",
+    "#F2804A",
+    "#8FF0E6",
+    "#5FB3FF",
+    "#2E63C4",
+    "#FFEBD0"
+  ],
+  "pivo": "centro de cada quadro",
+  "quadros": [
+    {
+      "name": "pof_entrada",
+      "anim": "pof",
+      "x": 0,
+      "y": 0,
+      "w": 36,
+      "h": 28,
+      "duracao_ms": 40
+    },
+    {
+      "name": "pof_pico",
+      "anim": "pof",
+      "x": 38,
+      "y": 0,
+      "w": 36,
+      "h": 28,
+      "duracao_ms": 180
+    },
+    {
+      "name": "pof_saida",
+      "anim": "pof",
+      "x": 76,
+      "y": 0,
+      "w": 36,
+      "h": 28,
+      "duracao_ms": 80
+    },
+    {
+      "name": "pa_entrada",
+      "anim": "pa",
+      "x": 0,
+      "y": 30,
+      "w": 56,
+      "h": 32,
+      "duracao_ms": 40
+    },
+    {
+      "name": "pa_pico",
+      "anim": "pa",
+      "x": 58,
+      "y": 30,
+      "w": 56,
+      "h": 32,
+      "duracao_ms": 220
+    },
+    {
+      "name": "pa_saida",
+      "anim": "pa",
+      "x": 116,
+      "y": 30,
+      "w": 56,
+      "h": 32,
+      "duracao_ms": 80
+    },
+    {
+      "name": "pow_entrada",
+      "anim": "pow",
+      "x": 0,
+      "y": 64,
+      "w": 76,
+      "h": 60,
+      "duracao_ms": 40
+    },
+    {
+      "name": "pow_estouro",
+      "anim": "pow",
+      "x": 78,
+      "y": 64,
+      "w": 76,
+      "h": 60,
+      "duracao_ms": 70
+    },
+    {
+      "name": "pow_pico",
+      "anim": "pow",
+      "x": 156,
+      "y": 64,
+      "w": 76,
+      "h": 60,
+      "duracao_ms": 330
+    },
+    {
+      "name": "pow_saida",
+      "anim": "pow",
+      "x": 234,
+      "y": 64,
+      "w": 76,
+      "h": 60,
+      "duracao_ms": 100
+    }
+  ],
+  "animacoes": {
+    "pof": {
+      "quadros": [
+        "pof_entrada",
+        "pof_pico",
+        "pof_saida"
+      ],
+      "total_ms": 300,
+      "tamanho": "36x28 (pequena)",
+      "forma": "nuvenzinha redonda, creme, sem estrela"
+    },
+    "pa": {
+      "quadros": [
+        "pa_entrada",
+        "pa_pico",
+        "pa_saida"
+      ],
+      "total_ms": 340,
+      "tamanho": "56x32 (media, achatada)",
+      "forma": "estalo horizontal branco e turquesa, faiscas curtas nas laterais"
+    },
+    "pow": {
+      "quadros": [
+        "pow_entrada",
+        "pow_estouro",
+        "pow_pico",
+        "pow_saida"
+      ],
+      "total_ms": 540,
+      "tamanho": "76x60 (a maior)",
+      "forma": "estouro pontudo e irregular, laranja e amarelo, 3 estrelinhas",
+      "tremor": "durante pow_estouro e pow_pico, deslocar o sprite +-1 px (x e y alternados) a cada quadro de jogo; opcional: tremor de tela de 1 px"
+    }
+  },
+  "mapeamento": {
+    "soco_fraco_acertou": "pof",
+    "bloqueio_aparou_o_fraco": "pa",
+    "soco_forte_acertou": "pow",
+    "forte_quebrou_o_bloqueio": "pow",
+    "golpes_iguais": null
+  },
+  "regras": [
+    "mostra sempre a do golpe que conectou",
+    "golpes iguais nao tiram vida: nenhuma onomatopeia",
+    "nao espelhar (o texto tem de ler)",
+    "substitui o impacto_1..3 do fx_sheet nesses casos; o pa_1..3 do fx_extras_sheet fica obsoleto"
+  ],
+  "posicao": {
+    "pof": "centro 4 px acima do ponto de contato da luva",
+    "pa": "centro na luva de quem bloqueou, do lado do atacante",
+    "pow": "centro 8 px acima do ponto de contato; manter dentro da tela (deslocar para dentro se passar da borda)"
+  },
+  "filtro": "nearest, escala inteira"
+}

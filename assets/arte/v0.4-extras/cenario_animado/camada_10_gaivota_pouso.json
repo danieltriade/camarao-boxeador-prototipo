@@ -1,0 +1,65 @@
+{
+  "ordem": 10,
+  "pos": [
+    151,
+    114
+  ],
+  "nomes": [
+    "pousando",
+    "pousada",
+    "pousada_grasna"
+  ],
+  "onde": "no lado direito da alca, abaixo do radio (o alto da alca fica escondido pelo despertador)",
+  "uso": "pousando por 300 ms, depois pousada por 8 a 15 s (troca para pousada_grasna por 400 ms de vez em quando); para sair, pousando 300 ms e volta ao voo",
+  "versao": "0.4",
+  "imagem": "camada_10_gaivota_pouso.png",
+  "quadros": [
+    {
+      "i": 0,
+      "x": 0,
+      "y": 0,
+      "w": 14,
+      "h": 10
+    },
+    {
+      "i": 1,
+      "x": 15,
+      "y": 0,
+      "w": 14,
+      "h": 10
+    },
+    {
+      "i": 2,
+      "x": 30,
+      "y": 0,
+      "w": 14,
+      "h": 10
+    }
+  ],
+  "paleta": [
+    "#000000",
+    "#2A1431",
+    "#3A1D4F",
+    "#6E2A63",
+    "#B8435E",
+    "#F2804A",
+    "#FFC45C",
+    "#FFF1B8",
+    "#123F52",
+    "#1C5C6E",
+    "#9BF2E2",
+    "#38C6B2",
+    "#1E8F86",
+    "#0A222C",
+    "#12323E",
+    "#F2CF92",
+    "#C99A62",
+    "#DE4A38",
+    "#9E2C36",
+    "#FFFFFF",
+    "#A39CB8",
+    "#FFEBD0"
+  ],
+  "filtro": "nearest, escala inteira",
+  "coordenadas": "pixels logicos do ringue 180x320 (as mesmas do ringue_balde v0.1)"
+}

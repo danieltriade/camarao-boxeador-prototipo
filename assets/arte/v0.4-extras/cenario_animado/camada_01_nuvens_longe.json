@@ -1,0 +1,48 @@
+{
+  "ordem": 1,
+  "pos": [
+    0,
+    0
+  ],
+  "fps": 0,
+  "rolagem_px_por_s": 1.5,
+  "direcao": "esquerda",
+  "nota": "faixa de 180 px que da a volta: desenhar em x e em x+180, arredondando x para pixel inteiro",
+  "versao": "0.4",
+  "imagem": "camada_01_nuvens_longe.png",
+  "quadros": [
+    {
+      "i": 0,
+      "x": 0,
+      "y": 0,
+      "w": 180,
+      "h": 178
+    }
+  ],
+  "paleta": [
+    "#000000",
+    "#2A1431",
+    "#3A1D4F",
+    "#6E2A63",
+    "#B8435E",
+    "#F2804A",
+    "#FFC45C",
+    "#FFF1B8",
+    "#123F52",
+    "#1C5C6E",
+    "#9BF2E2",
+    "#38C6B2",
+    "#1E8F86",
+    "#0A222C",
+    "#12323E",
+    "#F2CF92",
+    "#C99A62",
+    "#DE4A38",
+    "#9E2C36",
+    "#FFFFFF",
+    "#A39CB8",
+    "#FFEBD0"
+  ],
+  "filtro": "nearest, escala inteira",
+  "coordenadas": "pixels logicos do ringue 180x320 (as mesmas do ringue_balde v0.1)"
+}

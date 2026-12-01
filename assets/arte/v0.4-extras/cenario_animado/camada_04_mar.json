@@ -1,0 +1,69 @@
+{
+  "ordem": 4,
+  "pos": [
+    0,
+    178
+  ],
+  "opaco": true,
+  "fps": 3,
+  "loop": true,
+  "nota": "ondinhas andando 2 px por quadro e reflexo do sol trocando de faixa",
+  "versao": "0.4",
+  "imagem": "camada_04_mar.png",
+  "quadros": [
+    {
+      "i": 0,
+      "x": 0,
+      "y": 0,
+      "w": 180,
+      "h": 30
+    },
+    {
+      "i": 1,
+      "x": 181,
+      "y": 0,
+      "w": 180,
+      "h": 30
+    },
+    {
+      "i": 2,
+      "x": 362,
+      "y": 0,
+      "w": 180,
+      "h": 30
+    },
+    {
+      "i": 3,
+      "x": 543,
+      "y": 0,
+      "w": 180,
+      "h": 30
+    }
+  ],
+  "paleta": [
+    "#000000",
+    "#2A1431",
+    "#3A1D4F",
+    "#6E2A63",
+    "#B8435E",
+    "#F2804A",
+    "#FFC45C",
+    "#FFF1B8",
+    "#123F52",
+    "#1C5C6E",
+    "#9BF2E2",
+    "#38C6B2",
+    "#1E8F86",
+    "#0A222C",
+    "#12323E",
+    "#F2CF92",
+    "#C99A62",
+    "#DE4A38",
+    "#9E2C36",
+    "#FFFFFF",
+    "#A39CB8",
+    "#FFEBD0"
+  ],
+  "filtro": "nearest, escala inteira",
+  "coordenadas": "pixels logicos do ringue 180x320 (as mesmas do ringue_balde v0.1)"
+}

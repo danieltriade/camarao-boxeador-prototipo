@@ -60,7 +60,8 @@ O logo é imagem, em `assets/arte/v0.3-menu/logo/` (nesta branch, na raiz do rep
 
 Arte em `assets/arte/v0.4-extras/` (nota do Diretor de Arte na base): corpos com o quadro `forte_antecipa_2` (forte = [4, 10, 5, 6], golpe ainda aos 220 ms), rádio de praia como locutor (texto da engine no visor; o `#ann` fica só para leitor de tela), despertador no placar no lugar da barra do painel, retratos com 6 expressões (P1/P2) e estrelinhas no forte e no nocaute.
 
-- **Onomatopeias:** tabela `ONOMATOPEIA` no `fonte/index.html` (golpe que acertou -> animação; golpes iguais não mostram nenhuma). Procura em `fx_onomatopeias_sheet.json` (a build liga o carregamento só se o arquivo existir) e cai no PÁ! do `fx_extras_sheet` quando a animação não existe.
+- **Onomatopeias:** tabela `ONOMATOPEIA` no `fonte/index.html` (golpe que acertou -> animação do `fx_onomatopeias_sheet`; golpes iguais não mostram nenhuma). Posições em `ONO_DY`; o POW! treme 1 px e fica dentro da tela.
+- **Cenário animado:** 12 camadas em `cenario_animado/` (`drawArena`, objeto `ARENA`): congela na contagem e na revelação, siris pulam no POW!, fazem "ooh" no nocaute e comemoram na vitória. A opção "Reduzir movimento" (Opções) deixa tudo no quadro 0 e liga sozinha com `prefers-reduced-motion`; os textos são provisórios até o Narrative criar `menu_opt_motion` no CSV.
 - **Escala dos corpos:** `CHAR_SCALE` (inteira), ponto único para o elenco redesenhado.
 - **Teste:** `node v0.3/testes/t_v04.mjs http://127.0.0.1:8770/teste/ /tmp/prints` (4 oponentes até o nocaute, vigia de nada antes da revelação, FPS). O `t_online.mjs` usa o mesmo vigia (`vigia_v04.mjs`).
 - **/v0.1/:** o `pages.yml` copia a pasta `v0.1/` para o site, sem build.

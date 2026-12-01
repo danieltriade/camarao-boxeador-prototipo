@@ -1,0 +1,68 @@
+{
+  "ordem": 2,
+  "pos": [
+    62,
+    144
+  ],
+  "fps": 1.5,
+  "loop": true,
+  "nota": "as faixas de corte descem 1 px por quadro: o sol 'respira' devagar",
+  "versao": "0.4",
+  "imagem": "camada_02_sol.png",
+  "quadros": [
+    {
+      "i": 0,
+      "x": 0,
+      "y": 0,
+      "w": 56,
+      "h": 34
+    },
+    {
+      "i": 1,
+      "x": 57,
+      "y": 0,
+      "w": 56,
+      "h": 34
+    },
+    {
+      "i": 2,
+      "x": 114,
+      "y": 0,
+      "w": 56,
+      "h": 34
+    },
+    {
+      "i": 3,
+      "x": 171,
+      "y": 0,
+      "w": 56,
+      "h": 34
+    }
+  ],
+  "paleta": [
+    "#000000",
+    "#2A1431",
+    "#3A1D4F",
+    "#6E2A63",
+    "#B8435E",
+    "#F2804A",
+    "#FFC45C",
+    "#FFF1B8",
+    "#123F52",
+    "#1C5C6E",
+    "#9BF2E2",
+    "#38C6B2",
+    "#1E8F86",
+    "#0A222C",
+    "#12323E",
+    "#F2CF92",
+    "#C99A62",
+    "#DE4A38",
+    "#9E2C36",
+    "#FFFFFF",
+    "#A39CB8",
+    "#FFEBD0"
+  ],
+  "filtro": "nearest, escala inteira",
+  "coordenadas": "pixels logicos do ringue 180x320 (as mesmas do ringue_balde v0.1)"
+}

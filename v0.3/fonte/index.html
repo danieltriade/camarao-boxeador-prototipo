@@ -254,6 +254,8 @@ const TMP = {
   menu_tmp_sudden: ['Empate! Morte súbita.', 'Tie! Sudden death.'],
   menu_tmp_connected: ['Conectado!', 'Connected!'],
   menu_tmp_count_go: ['SOCO!', 'PUNCH!'],
+  // v0.4: opção Reduzir movimento. Provisório até o Narrative criar as chaves no CSV.
+  menu_opt_motion: ['Reduzir movimento', 'Reduce motion'], menu_opt_motion_sub: ['Fundo parado na arena', 'Still background in the arena'],
   menu_tmp_hint_fraco: ['interrompe o forte', 'interrupts heavy'], menu_tmp_hint_bloqueio: ['apara o fraco', 'parries jab'], menu_tmp_hint_forte: ['quebra o bloqueio', 'breaks block'],
   menu_tmp_snd: ['Som ligado ou desligado', 'Sound on or off'], menu_tmp_pause: ['Segure para sair (conta como derrota)', 'Hold to leave (counts as a loss)'],
   menu_tmp_rival: ['Rival', 'Rival'], menu_tmp_reported: ['Camarão', 'Shrimp'],
@@ -471,7 +473,8 @@ function saveRules() { SAVED = Object.assign({}, S); Store.set(K_RULES, SAVED); 
 let S = Object.assign({}, SAVED);
 // Conforto visual (Opções): reduzir tremor e reduzir flash; ligados de saída se o sistema pede menos movimento
 const sysReduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-const COMFORT = Object.assign({ shake: sysReduce, flash: sysReduce }, Store.get(K_COMFORT, {}) || {});
+const COMFORT = Object.assign({ shake: sysReduce, flash: sysReduce, motion: sysReduce }, Store.get(K_COMFORT, {}) || {});
+if (sysReduce) COMFORT.motion = true; // o sistema pediu menos movimento: vale mesmo com preferência antiga gravada
 
 // ---------- Métricas de playtest (só build de teste) ----------
 const LOG_KEY = 'camarao_v03_log';
@@ -789,7 +792,7 @@ function endFight(winner) {
   const secs = ((now() - G.fight.start) / 1000);
   logRow({ record_type: 'luta', fight_id: G.fight.id, winner: winner === 0 ? 'p1' : 'p2', fight_seconds: secs.toFixed(1), rounds: G.round,
     rematch_streak: G.session.streak, sudden_death: G.sudden ? 1 : 0, end_reason: 'nocaute', stake: G.stake });
-  F[winner].pose = 'win'; F[winner].poseT = 0; setFace(winner, 'feliz', true);
+  F[winner].pose = 'win'; F[winner].poseT = 0; setFace(winner, 'feliz', true); ARENA.react('comemora');
   const iWon = winner === G.me;
   recordFight(iWon ? 'vitoria' : 'derrota', secs);
   stopMusic(0.3); playMusic(iWon ? 'stinger_win' : 'stinger_lose', 0.02);
@@ -1367,13 +1370,14 @@ function anchorScreen(i, key, frameNo) {
 function addFx(kind, x, y, o) { fx.push(Object.assign({ kind, x: Math.round(x), y: Math.round(y), t: 0 }, o || {})); }
 function bubbles(x, y, n) { for (let k = 0; k < n; k++) addFx('bolha', x + (Math.random() * 16 - 8), y + (Math.random() * 6 - 3), { life: 600, ph: Math.random() * 500 }); }
 // Onomatopeias (pedido do Daniel, 01/12/2026): golpe que acertou -> animação. Golpes iguais: nenhuma.
-// Para trocar: mude o nome aqui. Procura primeiro no fx_onomatopeias_sheet (quando o Diretor de Arte entregar) e cai no PÁ! do fx_extras_sheet.
-const ONO_SHEET = /*@ONO*/false/*@*/; // a build liga quando assets/arte/v0.4-extras/fx_onomatopeias_sheet.json existir
+// Para trocar: mude o nome aqui. As animações vêm do fx_onomatopeias_sheet (o pa_1..3 do fx_extras_sheet ficou obsoleto).
 const ONOMATOPEIA = { fraco: 'pof', bloqueio: 'pa', forte: 'pow' };
+// Posição por onomatopeia (nota v0.4, seção 4): pof 4 px acima do contato, pa na luva de quem bloqueou, pow 8 px acima e dentro da tela
+const ONO_DY = { pof: 4, pa: 0, pow: 8 };
 function onoAnim(key) {
-  if (J.ono && J.ono.animacoes[key]) return { an: J.ono.animacoes[key], img: IMG.ono, idx: J.onoIdx };
-  if (J.fxx && J.fxx.animacoes[key]) return { an: J.fxx.animacoes[key], img: IMG.fxx, idx: J.fxxIdx };
-  return J.fxx ? { an: J.fxx.animacoes.pa, img: IMG.fxx, idx: J.fxxIdx } : null;
+  if (!J.ono || !key) return null;
+  const an = J.ono.animacoes[key]; if (!an) return null;
+  return { an: { quadros: an.quadros, duracao_ms: an.quadros.map(n => J.onoIdx[n].duracao_ms) }, img: IMG.ono, idx: J.onoIdx };
 }
 // estrelinhas v0.4: sobre a âncora head de quem apanhou do forte (0,8 s); no nocaute até o fim
 function dizzy(i, life) { fx = fx.filter(p => !(p.kind === 'tonto' && p.follow === i)); addFx('tonto', 0, 0, { follow: i, life }); }
@@ -1414,7 +1418,7 @@ function impact(a, b, w, dmg, info) {
       F[w].push = 3;
       const fb = animSeq(wsh, 'bloqueio').frames[0], g = anchorScreen(w, 'glove_front', fb);
       addFx('bloqueio', g.x + dirOf_(w) * 6, g.y, { flip: dirOf_(w) < 0 });
-      if (mvL === 'fraco') addFx('ono', g.x + dirOf_(w) * 6, g.y - 6, { key: ONOMATOPEIA.bloqueio });
+      if (mvL === 'fraco') addFx('ono', g.x + dirOf_(w) * 6, g.y - ONO_DY.pa, { key: ONOMATOPEIA.bloqueio });
       freezeUntil = now() + 67; doShake(1, 100);
       if (mvL === 'fraco') { play('fight/block_parry'); T(() => play('fight/hit_fraco'), 80); }
       else play('fight/whiff');
@@ -1424,8 +1428,9 @@ function impact(a, b, w, dmg, info) {
       const g = dirOf_(w) > 0 ? (ga.x > gb.x ? ga : gb) : (ga.x < gb.x ? ga : gb);
       const tx_ = screenX(loser) - dirOf_(w) * 10;
       // v0.4: onomatopeia do golpe que acertou no lugar do impacto, 6 px acima do contato, sem espelhar
-      addFx('ono', (g.x + tx_) / 2, g.y - 6, { key: ONOMATOPEIA[mvW] });
-      if (mvW === 'forte') dizzy(loser, 800);
+      const ok = ONOMATOPEIA[mvW];
+      addFx('ono', (g.x + tx_) / 2, g.y - (ONO_DY[ok] || 0), { key: ok });
+      if (mvW === 'forte') { dizzy(loser, 800); ARENA.react('pulo'); }
       bubbles((g.x + tx_) / 2, g.y, strong ? 4 : 2);
       freezeUntil = now() + (strong ? 100 : 50);
       doShake(strong ? 2 : 1, strong ? 200 : 100);
@@ -1461,6 +1466,7 @@ function knockout(i) {
   doShake(4, 350); doFlash(0.35);
   const h = anchorScreen(i, 'head', animSeq(skinOf(i).sh, 'ko').frames[0]);
   addFx('impacto', h.x, h.y, { n: 3 }); bubbles(h.x, h.y, 4); dizzy(i, Infinity);
+  ARENA.react('ooh');
   play('fight/ko'); later(() => play('fight/ko_fly', { gain: reduceShake() ? 0.708 : 1 }), 120);
   later(() => { play('fight/ko_splash'); const p = F[i].ko; bubbles(clamp(screenX(i) + Math.round(p.x), 8, 172), clamp(L.gy + Math.round(p.y) - 20, 20, L.PT - 10), 8); }, 750);
   later(() => play('crowd/cheer', { gain: reduceShake() ? 0.708 : 1 }), 300);
@@ -1504,7 +1510,9 @@ function drawFx(dt) {
       while (k < an.quadros.length && tt >= an.duracao_ms[k]) { tt -= an.duracao_ms[k]; k++; }
       if (k >= an.quadros.length) { p.dead = true; return; }
       const q = idx[an.quadros[k]];
-      ctx.drawImage(img, q.x, q.y, q.w, q.h, Math.round(p.x - q.w / 2), Math.round(p.y - q.h / 2), q.w, q.h);
+      let x = clamp(Math.round(p.x - q.w / 2), 1, LW - q.w - 1), y = Math.round(p.y - q.h / 2);
+      if (/_(estouro|pico)$/.test(q.name) && p.key === 'pow' && !reduceShake()) { p.tr = (p.tr || 0) + 1; if (p.tr % 2) x += p.tr % 4 === 1 ? 1 : -1; else y += p.tr % 4 === 2 ? 1 : -1; }
+      ctx.drawImage(img, q.x, q.y, q.w, q.h, x, y, q.w, q.h);
     } else if (p.kind === 'tonto') {
       if (p.t > p.life) { p.dead = true; return; }
       const i = p.follow, sh = skinOf(i).sh, f = F[i];
@@ -1545,7 +1553,7 @@ function drawScene(dt, sx, sy) {
   ctx.fillStyle = '#3A1D4F'; ctx.fillRect(0, 0, LW, PT);
   ctx.save(); ctx.translate(sx, sy);
   if (RT > 0) { ctx.fillStyle = '#3A1D4F'; ctx.fillRect(0, 0, LW, RT); }
-  ctx.drawImage(IMG.ring, 0, RT);
+  drawArena(RT);
   [0, 1].forEach(i => { // marcador do chão (v0.3: pontilhado, mesmo tamanho e ancoragem, sem espelhar)
     const f = F[i]; if (f.ko && f.ko.t > 0.25) return;
     blitMark(i === G.me ? 0 : 1, screenX(i) - 16, gy - 4);
@@ -1577,6 +1585,86 @@ function drawScene(dt, sx, sy) {
   G.dialFrac = frac;
 }
 let PAT = null;
+// Cenário em 12 camadas. Relógio próprio (AT) que para na contagem e na revelação; "Reduzir movimento" deixa tudo no quadro 0.
+const SCENE = EXTRAS + 'cenario_animado/';
+const LAYER_IDS = ['00_ceu', '01_nuvens_longe', '02_sol', '03_nuvens_perto', '04_mar', '05_quiosque', '06_lampiao', '07_coqueiro', '08_gaivota_voo', '09_balde', '10_gaivota_pouso', '11_siris'];
+const reduceMotion = () => !!COMFORT.motion;
+const ARENA = {
+  L: {}, at: 0, last: 0, gull: null, nextGull: 0, passes: 0, crabs: [], react(kind) {
+    if (reduceMotion() || !this.crabs.length) return;
+    const t = now();
+    this.crabs.forEach(c => { c.st = kind; c.t0 = t + (kind === 'pulo' ? Math.random() * 150 : 0); });
+  },
+  frozen() { return G.mode && ['count', 'resolve'].includes(G.phase); },
+  tick() {
+    const t = now(), dt = this.last ? Math.min(50, t - this.last) : 0; this.last = t;
+    if (!this.frozen() && !reduceMotion()) this.at += dt;
+    if (reduceMotion()) { this.gull = null; return; }
+    // gaivota: decola/pousa só fora da contagem e da revelação; se já está voando, termina a passagem
+    const g = this.gull;
+    if (!g) { if (!this.nextGull) this.nextGull = t + 20000 + Math.random() * 20000; if (t > this.nextGull && !this.frozen()) this.startGull(t); }
+    else if (g.mode === 'voo') { if (t - g.t0 > g.dur) { if (g.land) { this.gull = { mode: 'pousando', t0: t, out: false }; } else { this.gull = null; this.nextGull = 0; } } }
+    else if (g.mode === 'pousando') { if (t - g.t0 > 300) { if (g.out) { this.startGull(t, true); } else this.gull = { mode: 'pousada', t0: t, until: t + 8000 + Math.random() * 7000, squawk: 0 }; } }
+    else if (g.mode === 'pousada') { if (t > g.until && !this.frozen()) this.gull = { mode: 'pousando', t0: t, out: true }; else if (!g.squawk && Math.random() < dt / 3000) g.squawk = t; else if (g.squawk && t - g.squawk > 400) g.squawk = 0; }
+  },
+  startGull(t, leaving) {
+    const left = leaving ? true : Math.random() < 0.5;
+    this.passes++;
+    this.gull = { mode: 'voo', t0: t, dur: 6000 + Math.random() * 2000, dir: left ? 1 : -1, y: 120 + Math.random() * 30, land: !leaving && this.passes % 3 === 0, fromPerch: !!leaving };
+  },
+};
+function loadArena() {
+  return Promise.all(LAYER_IDS.map(id => loadJSON(SCENE + 'camada_' + id + '.json').then(j => loadImg(SCENE + j.imagem).then(i => { ARENA.L[id] = { j, img: i }; }))))
+    .then(() => { const s = ARENA.L['11_siris'].j; ARENA.crabs = s.posicoes_x.map((x, k) => ({ x, k, ph: k % 2, st: 'ginga', t0: 0 })); });
+}
+function layerFrame(id, fi) { const l = ARENA.L[id]; return l && l.j.quadros[Math.max(0, Math.min(fi, l.j.quadros.length - 1))]; }
+function blitLayer(id, fi, x, y, flip) {
+  const l = ARENA.L[id], q = layerFrame(id, fi); if (!q) return;
+  if (!flip) { ctx.drawImage(l.img, q.x, q.y, q.w, q.h, Math.round(x), Math.round(y), q.w, q.h); return; }
+  ctx.save(); ctx.translate(Math.round(x) + q.w, Math.round(y)); ctx.scale(-1, 1); ctx.drawImage(l.img, q.x, q.y, q.w, q.h, 0, 0, q.w, q.h); ctx.restore();
+}
+// Desenha o ringue em camadas com o topo em y0 (mesmas coordenadas do ringue_balde v0.1). Os lutadores vêm depois.
+function drawArena(y0) {
+  if (!ARENA.L['09_balde']) { ctx.drawImage(IMG.ring, 0, y0); return; }
+  ARENA.tick();
+  const rm = reduceMotion(), at = rm ? 0 : ARENA.at, t = now();
+  const fr = (id) => { const j = ARENA.L[id].j; if (rm || !j.fps) return 0; return Math.floor(at / 1000 * j.fps) % j.quadros.length; };
+  const pos = id => ARENA.L[id].j.pos || [0, 0];
+  blitLayer('00_ceu', 0, 0, y0);
+  [['01_nuvens_longe', 1.5], ['03_nuvens_perto', 3]].forEach(([id, v], k) => {
+    if (k === 1) { const p = pos('02_sol'); blitLayer('02_sol', fr('02_sol'), p[0], y0 + p[1]); }
+    const x = rm ? 0 : -(Math.floor(at / 1000 * v) % 180);
+    blitLayer(id, 0, x, y0); blitLayer(id, 0, x + 180, y0);
+  });
+  let p = pos('04_mar'); blitLayer('04_mar', fr('04_mar'), p[0], y0 + p[1]);
+  p = pos('05_quiosque'); blitLayer('05_quiosque', fr('05_quiosque'), p[0], y0 + p[1]);
+  p = pos('06_lampiao'); let lf = 0;
+  if (!rm) { const sq = ARENA.L['06_lampiao'].j.sequencia, tot = sq.reduce((a, e) => a + e[1], 0); let tt = at % tot; for (const [f, ms] of sq) { if (tt < ms) { lf = f; break; } tt -= ms; } }
+  blitLayer('06_lampiao', lf, p[0], y0 + p[1]);
+  p = pos('07_coqueiro'); blitLayer('07_coqueiro', fr('07_coqueiro'), p[0], y0 + p[1]);
+  const g = ARENA.gull;
+  if (g && g.mode === 'voo') {
+    const k = (t - g.t0) / g.dur, sq = ARENA.L['08_gaivota_voo'].j.sequencia_quadros || [0, 1, 2, 1];
+    let x = g.dir > 0 ? -14 + k * 194 : 180 - k * 194, y = g.y + Math.round(Math.sin(k * Math.PI * 4) * 2);
+    if (g.land) { const pp = ARENA.L['10_gaivota_pouso'].j.pos; const e = clamp((k - 0.6) / 0.4, 0, 1); x = x * (1 - e) + pp[0] * e; y = y * (1 - e) + pp[1] * e; }
+    if (g.fromPerch) { const pp = ARENA.L['10_gaivota_pouso'].j.pos; const e = clamp(k / 0.3, 0, 1); x = pp[0] * (1 - e) + x * e; y = pp[1] * (1 - e) + y * e; }
+    blitLayer('08_gaivota_voo', sq[Math.floor((t - g.t0) / (1000 / 6)) % sq.length], x, y0 + y, g.dir < 0);
+  }
+  blitLayer('09_balde', 0, 0, y0);
+  if (g && g.mode !== 'voo') { const pp = ARENA.L['10_gaivota_pouso'].j.pos; blitLayer('10_gaivota_pouso', g.mode === 'pousando' ? 0 : g.squawk ? 2 : 1, pp[0], y0 + pp[1]); }
+  const S = ARENA.L['11_siris'].j, names = S.nomes, idx = n => names.indexOf(n);
+  ARENA.crabs.forEach(c => {
+    let f = idx('ginga_1');
+    if (!rm) {
+      const e = t - c.t0;
+      if (c.st === 'pulo' && e >= 0) { const d = S.estados.pulo.duracao_ms, q = S.estados.pulo.quadros; let tt = e, k = 0; while (k < q.length - 1 && tt >= d[k]) { tt -= d[k]; k++; } f = idx(q[k]); if (k === q.length - 1) c.st = 'ginga'; }
+      else if ((c.st === 'ooh' || c.st === 'comemora') && e < S.estados[c.st].duracao_s * 1000) { const st = S.estados[c.st]; f = idx(st.quadros[Math.floor(e / (1000 / st.fps)) % st.quadros.length]); }
+      else { if (c.st !== 'pulo') c.st = 'ginga'; f = idx('ginga_' + (1 + ((Math.floor(at / 500) + c.ph) % 2))); }
+    }
+    const yt = Math.round(206 + 9 * Math.pow((c.x + 3.5 - 90) / 90, 2)) - 12;
+    blitLayer('11_siris', f, c.x, y0 + yt);
+  });
+}
 function uiX(name) { return J.uixIdx && J.uixIdx[name]; }
 function blitUIX(name, x, y) { const it = uiX(name); if (it) ctx.drawImage(IMG.uix, it.x, it.y, it.w, it.h, Math.round(x), Math.round(y), it.w, it.h); }
 // Retrato 24x24 numa moldura de 26x26 (nota v0.4, seção 5). P2 de paleta igual ao corpo; espelhado à direita.
@@ -1631,7 +1719,7 @@ function drawMenuScene() {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
   ctx.fillStyle = '#3A1D4F'; ctx.fillRect(0, 0, LW, L.H);
   const ry = MS.ringY();
-  ctx.drawImage(IMG.ring, 0, ry);
+  drawArena(ry);
   const gy = ry + J.ring.chao_y;
   MS.chars.forEach((c, k) => {
     const sh = SHEETS[c.id]; if (!sh) return;
@@ -2078,7 +2166,7 @@ SCR.opcoes = {
       <div class="lb">${tx('menu_opt_sec_sound')}</div>
       ${sw('menu_opt_sound', pref.on, 'optsound')}${vol('menu_opt_music', 'volmusic', pref.music)}${vol('menu_opt_sfx', 'volsfx', pref.sfx)}
       <div class="lb" style="margin-top:calc(var(--u)*4)">${tx('menu_opt_sec_comfort')}</div>
-      ${sw('menu_opt_shake', !!COMFORT.shake, 'optshake', 'menu_opt_shake_sub')}${sw('menu_opt_flash', !!COMFORT.flash, 'optflash', 'menu_opt_flash_sub')}
+      ${sw('menu_opt_shake', !!COMFORT.shake, 'optshake', 'menu_opt_shake_sub')}${sw('menu_opt_flash', !!COMFORT.flash, 'optflash', 'menu_opt_flash_sub')}${sw('menu_opt_motion', !!COMFORT.motion, 'optmotion', 'menu_opt_motion_sub')}
       <button class="row" data-a="gocred" style="margin-top:calc(var(--u)*4)"><span class="t13">${tx('menu_opt_credits')}</span><span class="lb">&gt;</span></button>
       <div class="push"></div><button class="b sec" data-a="optreset">${tx('menu_opt_reset')}</button>
     </div>${panel({ pri: ['menu_global_close', 'back'] })}`;
@@ -2192,9 +2280,10 @@ const ACT = {
   accept: () => guestAccept(), decline: () => guestDecline(),
   optsound: () => { toggleSound(); NAV.render('opcoes'); },
   optshake: () => { COMFORT.shake = !COMFORT.shake; Store.set(K_COMFORT, COMFORT); syncStill(); NAV.render('opcoes'); },
+  optmotion: () => { COMFORT.motion = !COMFORT.motion; Store.set(K_COMFORT, COMFORT); NAV.render('opcoes'); },
   optflash: () => { COMFORT.flash = !COMFORT.flash; Store.set(K_COMFORT, COMFORT); NAV.render('opcoes'); },
   optreset: () => confirmSheet('menu_opt_reset_confirm', 'menu_opt_reset', 'menu_global_cancel', () => {
-    Object.assign(pref, { on: true, music: 0.7, sfx: 1.0 }); applyPrefs(); Object.assign(COMFORT, { shake: sysReduce, flash: sysReduce }); Store.set(K_COMFORT, COMFORT); syncStill(); NAV.render('opcoes'); toast('menu_global_saved');
+    Object.assign(pref, { on: true, music: 0.7, sfx: 1.0 }); applyPrefs(); Object.assign(COMFORT, { shake: sysReduce, flash: sysReduce, motion: sysReduce }); Store.set(K_COMFORT, COMFORT); syncStill(); NAV.render('opcoes'); toast('menu_global_saved');
   }),
   privacy: () => NAV.openSheet(`<div class="lb ctr">${tx('menu_cred_privacy')}</div><div class="t13 ctr">${tx('menu_tmp_privacy_body')}</div><button class="b pri" data-a="sheetno">${tx('menu_global_ok')}</button>`, null, 'info'),
   /*DEV:INICIO*/
@@ -2258,7 +2347,8 @@ const artReady = Promise.all([
   loadJSON(ART + 'fx_sheet.json').then(j => { J.fx = j; J.fxIdx = {}; j.quadros.forEach(q => J.fxIdx[q.name] = q); return loadImg(ART + j.imagem); }).then(i => { IMG.fx = i; }),
   loadJSON(EXTRAS + 'ui_extras_sheet.json').then(j => { J.uix = j; J.uixIdx = {}; j.itens.forEach(it => J.uixIdx[it.name] = it); return loadImg(EXTRAS + j.imagem); }).then(i => { IMG.uix = i; }),
   loadJSON(EXTRAS + 'fx_extras_sheet.json').then(j => { J.fxx = j; J.fxxIdx = {}; j.quadros.forEach(q => J.fxxIdx[q.name] = q); return loadImg(EXTRAS + j.imagem); }).then(i => { IMG.fxx = i; }),
-  !ONO_SHEET ? Promise.resolve() : loadJSON(EXTRAS + 'fx_onomatopeias_sheet.json').then(j => { const idx = {}; j.quadros.forEach(q => idx[q.name] = q); return loadImg(EXTRAS + j.imagem).then(i => { J.ono = j; J.onoIdx = idx; IMG.ono = i; }); }).catch(() => console.info('fx_onomatopeias_sheet ainda não entregue: usando o PÁ! nas três')),
+  loadArena(),
+  loadJSON(EXTRAS + 'fx_onomatopeias_sheet.json').then(j => { const idx = {}; j.quadros.forEach(q => idx[q.name] = q); return loadImg(EXTRAS + j.imagem).then(i => { J.ono = j; J.onoIdx = idx; IMG.ono = i; }); }),
   Promise.all(CHAR_IDS.map(id => loadFaces(id).then(f => { FACES[id] = f; }))),
   loadJSON(MARK + 'marcador_chao.json').then(j => { J.mark = j; J.markIdx = {}; j.itens.forEach(it => J.markIdx[it.name] = it); return loadImg(MARK + j.imagem); }).then(i => { IMG.mark = i; }),
   Promise.all(CHAR_IDS.map(id => loadSheet(id).then(s => { SHEETS[id] = s; if (id === 'padrao') paint($('#loading')); }))),
@@ -2281,7 +2371,7 @@ window.addEventListener('pagehide', () => { if (NET) send({ t: 'bye' }); });
 setInterval(() => { if (G.phase === 'menu' && A.unlocked && now() > gullAt) { play('gull/squawk'); gullAt = now() + 25000 + Math.random() * 15000; } }, 1000);
 let gullAt = now() + 25000 + Math.random() * 15000;
 requestAnimationFrame(frame);
-window.__camarao = { CHAR_SCALE, FACES, RADIO, ONOMATOPEIA, onoAnim, get FX() { return fx; }, strikeStart, strikeFrame,  VERSION, BUILD, DEV_TOOLS, LANG, G, get S() { return S; }, F, get LOG() { return LOG; }, get NET() { return NET; }, A, L, pref, SHEETS, get SKIN() { return SKIN; }, get MY_CHAR() { return MY_CHAR; }, setMyChar, assignSkins, screenX, artReady, audioReady, myPick, toggleSound,
+window.__camarao = { ARENA, get COMFORT() { return COMFORT; }, CHAR_SCALE, FACES, RADIO, ONOMATOPEIA, onoAnim, get FX() { return fx; }, strikeStart, strikeFrame,  VERSION, BUILD, DEV_TOOLS, LANG, G, get S() { return S; }, F, get LOG() { return LOG; }, get NET() { return NET; }, A, L, pref, SHEETS, get SKIN() { return SKIN; }, get MY_CHAR() { return MY_CHAR; }, setMyChar, assignSkins, screenX, artReady, audioReady, myPick, toggleSound,
   NAV, ACT, TUT, ROOM, JOIN, FICHA, get PROF() { return PROF; }, get HIST() { return HIST; }, get STATS() { return STATS; }, nameError, genName, genAll, nameBlockReason, nameFormatAbuse, shownRivalName, reportName, nameLocked, get NAMECFG() { return NAMECFG; }, handleBack, t, Store }; // gancho para testes
 </script>
 </body>

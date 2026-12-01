@@ -1,0 +1,94 @@
+{
+  "ordem": 6,
+  "pos": [
+    149,
+    152
+  ],
+  "fps": 0,
+  "sequencia": [
+    [
+      0,
+      1800
+    ],
+    [
+      2,
+      120
+    ],
+    [
+      0,
+      900
+    ],
+    [
+      1,
+      160
+    ],
+    [
+      0,
+      2400
+    ],
+    [
+      2,
+      90
+    ],
+    [
+      0,
+      300
+    ],
+    [
+      2,
+      90
+    ]
+  ],
+  "nota": "sequencia [quadro, ms] em loop: luz normal com tremidas raras; diferenca de brilho pequena (sky5/sun/sky4)",
+  "versao": "0.4",
+  "imagem": "camada_06_lampiao.png",
+  "quadros": [
+    {
+      "i": 0,
+      "x": 0,
+      "y": 0,
+      "w": 14,
+      "h": 4
+    },
+    {
+      "i": 1,
+      "x": 15,
+      "y": 0,
+      "w": 14,
+      "h": 4
+    },
+    {
+      "i": 2,
+      "x": 30,
+      "y": 0,
+      "w": 14,
+      "h": 4
+    }
+  ],
+  "paleta": [
+    "#000000",
+    "#2A1431",
+    "#3A1D4F",
+    "#6E2A63",
+    "#B8435E",
+    "#F2804A",
+    "#FFC45C",
+    "#FFF1B8",
+    "#123F52",
+    "#1C5C6E",
+    "#9BF2E2",
+    "#38C6B2",
+    "#1E8F86",
+    "#0A222C",
+    "#12323E",
+    "#F2CF92",
+    "#C99A62",
+    "#DE4A38",
+    "#9E2C36",
+    "#FFFFFF",
+    "#A39CB8",
+    "#FFEBD0"
+  ],
+  "filtro": "nearest, escala inteira",
+  "coordenadas": "pixels logicos do ringue 180x320 (as mesmas do ringue_balde v0.1)"
+}
