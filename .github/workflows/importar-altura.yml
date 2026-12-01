@@ -1,0 +1,30 @@
+# Uso único: importa o menu sem rolagem (altura visível e compactação) empacotado pelo Tech Lead. Será removido logo depois.
+# A URL do pacote vem como entrada do disparo manual (não fica no repositório) e o SHA-256 é conferido antes de aplicar.
+name: Importar menu sem rolagem (uso único)
+on:
+  workflow_dispatch:
+    inputs:
+      url: { description: 'URL temporária do pacote', required: true }
+      sha256: { description: 'SHA-256 esperado', required: true }
+permissions:
+  contents: write
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar e conferir o pacote
+        env: { URL: '${{ inputs.url }}', SUM: '${{ inputs.sha256 }}' }
+        run: |
+          curl -sSfL "$URL" -o /tmp/alt.tar.gz
+          echo "$SUM  /tmp/alt.tar.gz" | sha256sum -c -
+          tar -tzf /tmp/alt.tar.gz | grep -E '^(\.github/|/|\.\./)' && { echo "caminho proibido no pacote"; exit 1; } || true
+          tar -xzf /tmp/alt.tar.gz
+          git status --short
+      - name: Commitar com o e-mail noreply
+        run: |
+          git config user.name "danieltriade"
+          git config user.email "346521101+danieltriade@users.noreply.github.com"
+          git add -A
+          git commit -m "fix: telas do menu cabem na altura visivel sem rolar (dvh, rodape menor, compactacao em niveis)" -m "Co-Authored-By: Volund OS <287815646+volundos[bot]@users.noreply.github.com>"
+          git push
