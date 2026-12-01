@@ -1,0 +1,107 @@
+id,contexto,pt_BR,en
+ui.title.challenge,"Menu, botão: luta contra um amigo em outro celular",Desafiar amigo,Challenge a friend
+ui.title.play_cpu,"Menu, botão: contra o computador",Contra o computador,Versus CPU
+ui.title.shop,"Menu, botão: loja de cosméticos",Loja,Shop
+ui.name.prompt,Campo do nome do jogador (aparece no card e no placar),Seu nome,Your name
+ui.corner.red,Nome padrão do jogador 1,Vermelho,Red
+ui.corner.blue,Nome padrão do jogador 2,Azul,Blue
+ui.room.create,Botão: criar sala,Criar sala,Create room
+ui.room.join,Botão: entrar numa sala com código,Entrar com código,Join with code
+ui.room.code,Mostra o código da sala criada,Código da sala: {code},Room code: {code}
+ui.room.code_input,Campo para digitar o código,Digite o código,Enter the code
+ui.room.share,Botão: compartilhar convite pelo sistema,Mandar convite,Send invite
+ui.room.invite_msg,Texto do convite enviado pelo WhatsApp e afins,Bora decidir no soco? Código: {code},Let's settle this. Code: {code}
+ui.room.waiting,Esperando o outro jogador entrar,Esperando o adversário...,Waiting for your opponent...
+ui.room.stake_review,Convidado vê o Valendo antes de aceitar,Valendo: quem perder {stake}.,On the line: whoever loses {stake}.
+ui.room.accept,Botão do convidado: aceitar a luta,Topo!,I'm in!
+ui.room.not_found,Erro: código inválido ou sala fechada,Sala não encontrada. Confere o código?,Room not found. Check the code?
+ui.room.disconnect,Erro: o outro jogador caiu,Conexão perdida. O adversário foi levado pela maré.,Connection lost. Your opponent got washed away.
+ui.room.retry,Botão: tentar reconectar,Tentar de novo,Try again
+ui.turn.locked,Depois de escolher o golpe,Golpe escolhido!,Locked in!
+ui.turn.waiting,Esperando a escolha do outro,Esperando o outro...,Waiting on them...
+ui.btn.jab,"Botão de golpe, até 10 caracteres",Soco fraco,Jab
+ui.btn.heavy,"Botão de golpe, até 10 caracteres",Soco forte,Haymaker
+ui.btn.block,"Botão de golpe, até 10 caracteres",Bloqueio,Block
+ui.select.fighter,Título da tela de escolha de camarão,Escolha seu camarão,Pick your shrimp
+ui.select.ring,Título da tela de escolha de ringue,Escolha o ringue,Pick the ring
+stake.prompt.title,"Tela do Valendo, título (nunca usar ""aposta"")",Valendo:,On the line:
+stake.prompt.lead,"Tela do Valendo, início fixo da frase antes do campo",Quem perder...,Whoever loses...
+stake.prompt.placeholder,Texto cinza dentro do campo vazio,paga o café,buys the coffee
+stake.prompt.random,Botão: sorteia um desafio pronto,Sortear desafio,Random dare
+stake.prompt.skip,Botão: lutar sem Valendo,Só pela honra,Just for glory
+stake.preset.01,"Desafio pronto, completa ""Quem perder...""",paga o café,buys the coffee
+stake.preset.02,Desafio pronto,lava a louça,does the dishes
+stake.preset.03,Desafio pronto,leva o lixo para fora,takes out the trash
+stake.preset.04,Desafio pronto,vai no banco de trás,rides in the back
+stake.preset.05,Desafio pronto,escolhe o filme por último,picks the movie last
+stake.preset.06,Desafio pronto,responde o grupo da família,answers the family group chat
+stake.preset.07,Desafio pronto,dá banho no cachorro,gives the dog a bath
+stake.preset.08,Desafio pronto,pede a comida no telefone,calls to order the food
+stake.preset.09,Desafio pronto,deixa o último pedaço,leaves the last slice
+stake.preset.10,Desafio pronto,arruma a cama dos dois,makes both beds
+ann.start.01,"Locutor, início da luta",Luvas no alto!,Gloves up!
+ann.start.02,"Locutor, início com Valendo ativo (pode passar de 40 caracteres)",Quem perder {stake}!,Whoever loses {stake}!
+ann.start.03,"Locutor, início",Ninguém sai da areia sem decidir.,Nobody leaves the sand undecided.
+ann.start.04,"Locutor, início",Camarão que dorme leva soco!,Snooze and you get punched!
+ann.start.05,"Locutor, contagem final antes do primeiro turno","3, 2, 1... Soco!","3, 2, 1... Punch!"
+ann.hit.heavy_wins,"Locutor, soco forte vence bloqueio",Quebrou a defesa!,Guard broken!
+ann.hit.jab_wins,"Locutor, soco fraco vence soco forte",Interrompeu!,Interrupted!
+ann.hit.block_wins,"Locutor, bloqueio vence soco fraco",Contra-ataque!,Counter!
+ann.hit.same,"Locutor, golpes iguais",Mesma ideia!,Great minds!
+ann.ko.01,"Locutor, nocaute",NOCAUTE!,KNOCKOUT!
+ann.ko.02,"Locutor, nocaute",Foi pro raso!,Washed ashore!
+ann.ko.03,"Locutor, nocaute",Alguém chama o salva-vidas!,Somebody call a lifeguard!
+ann.ko.04,"Locutor, nocaute com o camarão saindo do ringue",Voou pra fora do balde!,Out of the bucket!
+ann.timeup,"Locutor, fim por tempo (decide quem tem mais vida)",Tempo! Ganha quem tem mais casca.,Time! Most shell left wins.
+ann.win.01,"Locutor, vitória",{winner} leva essa!,{winner} takes it!
+ann.win.02,"Locutor, vitória",Decidido no soco!,Settled with fists!
+ann.win.03,"Locutor, vitória",A areia falou.,The sand has spoken.
+ann.draw.01,"Locutor, empate",Empate!,Draw!
+ann.draw.02,"Locutor, empate",Casca com casca!,Shell to shell!
+ann.draw.03,"Locutor, empate",A maré decide outro dia.,The tide decides another day.
+result.title,"Tela de resultado, acima do nome do vencedor",Vitória de,Winner
+result.stake_line,Tela de resultado e card compartilhável: perdedor + Valendo,{loser} {stake}.,{loser} {stake}.
+result.no_stake,Tela de resultado sem Valendo,Pela honra do quiosque.,For the honor of the beach.
+result.draw_stake,Tela de resultado em empate com Valendo,Empate. Ninguém se livrou.,Draw. Nobody's off the hook.
+result.share,Botão: compartilhar o card do resultado,Mandar no grupo,Send to the group
+rematch.btn,Botão de revanche,Revanche!,Rematch!
+rematch.taunt.01,Provocação do perdedor ao abrir o resultado,Essa não valeu.,That one didn't count.
+rematch.taunt.02,Provocação do perdedor,Escorreguei na areia.,I slipped on the sand.
+rematch.taunt.03,Provocação do perdedor,Melhor de três?,Best of three?
+rematch.taunt.04,Provocação do perdedor,Foi sorte de camarão.,Pure shrimp luck.
+rematch.accept,Resposta quando a revanche começa,Aceito. Vai perder de novo.,Fine. You'll lose again.
+rematch.double_loss,O perdedor perdeu a revanche também,Agora é oficial: {loser} {stake}.,Now it's official: {loser} {stake}.
+char.marola.name,Nome do camarão padrão (id padrao),Marola,Marola
+char.marola.bio,"Loja, descrição de até 60 caracteres","Cria do quiosque. Onda pequena, se acha maremoto.","Beach-born. Small wave, big-wave attitude."
+char.marola.intro,Fala de entrada,Hoje a onda sou eu.,Today I'm the wave.
+char.marola.win,Fala de vitória,Marola também derruba.,Small waves knock you down too.
+char.rosinha.name,Nome,Rosinha Casca Grossa,Rosie Toughshell
+char.rosinha.bio,"Loja, descrição de até 60 caracteres",Veterana do quiosque. Já viu de tudo.,Beach veteran. Seen it all.
+char.rosinha.intro,Fala de entrada,"Vamos logo, a maré tá subindo.","Hurry up, the tide's coming in."
+char.rosinha.win,Fala de vitória,Casca grossa não quebra.,Tough shells don't crack.
+char.bigodao.name,Nome,Bigodão,Big Whiskers
+char.bigodao.bio,Loja,Cuida das antenas mais que da defesa.,Cares more about whiskers than defense.
+char.bigodao.intro,Entrada,Cuidado com o bigode.,Mind the whiskers.
+char.bigodao.win,Vitória,Nem despenteou.,Not a hair out of place.
+char.krill.name,Nome,Krill Júnior,Krill Jr.
+char.krill.bio,Loja,Pequeno. Confiante. Talvez nem seja camarão.,Tiny. Confident. Maybe not a shrimp.
+char.krill.intro,Entrada,"Eu sou camarão, tá?","I'm a shrimp, okay?"
+char.krill.win,Vitória,Tamanho é detalhe!,Size is just a number!
+char.pistola.name,Nome,Dona Pistola,Granny Snap
+char.pistola.bio,Loja,Camarão-pistola aposentada. O estalo ainda funciona.,Retired pistol shrimp. Still snaps.
+char.pistola.intro,Entrada,"Senta, meu filho.","Sit down, sweetie."
+char.pistola.win,Vitória,Vai pra casa almoçar.,Go home and eat your lunch.
+char.neon.name,Nome,Neon,Neon
+char.neon.bio,Loja,Fugiu do aquário. Transmite tudo ao vivo.,Escaped the tank. Streams everything.
+char.neon.intro,Entrada,Gravando. Deixa o like.,We're live. Smash that like.
+char.neon.win,Vitória,Isso vai viralizar.,This is going viral.
+char.tsunami.name,Nome,Tsunami,Tsunami
+char.tsunami.bio,Loja,Gigante gentil. Pede desculpa a cada soco.,Gentle giant. Apologizes every punch.
+char.tsunami.intro,Entrada,Desculpa desde já.,Sorry in advance.
+char.tsunami.win,Vitória,"Foi mal, foi mal!","My bad, my bad!"
+ring.bucket.name,Nome do ringue padrão,Balde do Quiosque,Beach Bucket
+ring.bucket.bio,Loja,Onde toda discussão termina.,Where every argument ends.
+ring.tank.name,Nome do ringue,Aquário da Vitrine,Restaurant Tank
+ring.tank.bio,Loja,Perder aqui não é uma opção.,Losing here is not an option.
+ring.moon.name,Nome do ringue,Poça da Lua,Moonlit Pool
+ring.moon.bio,Loja,Cada soco acende a maré.,Every punch lights up the tide.

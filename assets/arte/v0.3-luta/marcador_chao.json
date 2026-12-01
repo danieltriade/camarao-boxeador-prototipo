@@ -1,0 +1,23 @@
+{
+ "versao": "0.3",
+ "imagem": "marcador_chao.png",
+ "substitui": "ui_sheet.png v0.1: marcador_chao_p1 e marcador_chao_p2",
+ "itens": [
+  {
+   "name": "marcador_chao_p1",
+   "x": 0,
+   "y": 0,
+   "w": 32,
+   "h": 7
+  },
+  {
+   "name": "marcador_chao_p2",
+   "x": 34,
+   "y": 0,
+   "w": 32,
+   "h": 7
+  }
+ ],
+ "ancoragem": "igual ao v0.1: desenhar em (pivo_x - 16, chao_y - 4)",
+ "filtro": "nearest, escala inteira; nao espelhar (e simetrico)"
+}

@@ -12,28 +12,24 @@ Esta pasta guarda o **código-fonte** do menu v0.3. Não é a página publicada:
 | `licencas/OFL-*.txt` | Licenças OFL 1.1 das fontes Silkscreen e Pixelify Sans |
 | `testes/*.mjs` | Testes automáticos via Chrome headless (CDP) |
 
-## Dependências que ficam fora do repositório
+## Insumos da build (todos no repositório)
 
-A build lê da **Estúdio - Base Central** (`files/`):
+- `v0.3/textos/strings_menu_v0.3.csv` e `v0.3/textos/strings_luta.csv`: cópias dos CSVs do Narrative (a fonte de verdade continua na Estúdio - Base Central; ao mudar lá, copie de novo para cá);
+- `assets/` na raiz: arte v0.1, v0.2, v0.3-luta, v0.3-menu (logo e fontes com os `OFL-*.txt`) e áudio v0.1.
 
-- os CSVs de textos do Narrative (`Narrative Designer - Strings Menu v0.3.csv` e `Narrative Designer - Strings Camarão Boxeador.csv`);
-- os assets do jogo, incluindo `assets/arte/v0.3-luta/`, `assets/arte/v0.3-menu/fontes/` (as TTF) e o áudio.
+## Publicação (GitHub Pages)
 
-## Como rodar
+O workflow `.github/workflows/pages.yml` roda a cada push na `main` (ou manualmente): faz a build de **loja**, confere o pacote (licenças presentes, sem `fonte/`, `testes/`, `textos/` nem "Playtest (dev)") e publica **só** essa saída pelo fluxo oficial do Pages. Não usa segredos. A build de teste nunca vai para o site.
+
+## Como rodar localmente
 
 ```bash
-B="<caminho da Base Central>/files"
-# build de teste (com a área de dev: tela 20, regras alternativas, exportar CSV)
-node v0.3/build.mjs teste --out /tmp/srv/teste --assets "$B" \
-  --csv-menu "$B/Narrative Designer - Strings Menu v0.3.csv" \
-  --csv-luta "$B/Narrative Designer - Strings Camarão Boxeador.csv"
-# build de loja (remove a área de dev e FALHA com código 1 se sobrar qualquer vestígio)
-node v0.3/build.mjs loja --out /tmp/srv/loja --assets "$B" \
-  --csv-menu "$B/Narrative Designer - Strings Menu v0.3.csv" \
-  --csv-luta "$B/Narrative Designer - Strings Camarão Boxeador.csv"
+# na raiz do repositório
+C="--assets . --csv-menu v0.3/textos/strings_menu_v0.3.csv --csv-luta v0.3/textos/strings_luta.csv"
+node v0.3/build.mjs teste --out /tmp/srv/teste $C   # com a área de dev (tela 20, regras alternativas, exportar CSV)
+node v0.3/build.mjs loja  --out /tmp/srv/loja  $C   # sem a área de dev; FALHA com código 1 se sobrar vestígio
+cd /tmp/srv && python3 -m http.server 8770          # abra http://127.0.0.1:8770/teste/
 ```
-
-Só a saída `loja` pode ir para a web publicada e para a Google Play.
 
 ## Testes
 
@@ -49,7 +45,7 @@ Cada teste termina com `"errors": []` e `"bad": []` quando passa. Precisa do Chr
 
 ## Nome do jogo
 
-O nome vem de um ponto único: a chave `menu_game_name` (`TMP` no `fonte/index.html`; se o Narrative criar a chave no CSV, o CSV vence). Ela alimenta o logo em texto das telas 01, 02 e Créditos e o título da aba; a build grava o mesmo nome no `<title>`.
+O nome vem de um ponto único: a chave `menu_game_name` (`TMP` no `fonte/index.html`; se o Narrative criar a chave no CSV, o CSV vence). Ela alimenta o texto alternativo do logo em imagem (telas 01, 02 e 07) e o título da aba; a build grava o mesmo nome no `<title>`.
 
 ## Logo (v0.3.1 do Diretor de Arte)
 
