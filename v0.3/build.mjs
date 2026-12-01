@@ -84,6 +84,8 @@ if (ASSETS) {
     'assets/arte/v0.3-menu/fontes/OFL-Silkscreen.txt', 'assets/arte/v0.3-menu/fontes/OFL-PixelifySans.txt',
     'assets/audio/v0.1/manifest.json',
   ];
+  // Logo em arte (v0.3.1): pilha e linha, PT e EN, nas três escalas
+  for (const id of ['bate-casca', 'shell-spat']) for (const v of ['pilha', 'linha']) for (const sc of ['1x', 'x2', 'x4']) want.push(`assets/arte/v0.3-menu/logo/logo_${id}_${v}_${sc}.png`);
   for (const id of ['padrao', 'rosinha', 'bigodao', 'pistola']) for (const s of ['.json', '.png', '_p2.png']) want.push(`assets/arte/v0.2/camarao_${id}_sheet${s}`);
   for (const d of ['assets/audio/v0.1/sfx', 'assets/audio/v0.1/music']) for (const f of fs.readdirSync(path.join(root, d))) want.push(d + '/' + f);
   let n = 0;

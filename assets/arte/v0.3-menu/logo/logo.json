@@ -1,0 +1,71 @@
+{
+ "versao": "v0.3.1",
+ "data": "30/11/2026",
+ "fonte": "Silkscreen Bold (OFL, fontes/), 24 px na pilha e 16 px na linha; nao redesenhar com outra fonte",
+ "uso": "pilha: telas 01, 02 e Hub; linha: espacos baixos (creditos, card de compartilhar). Escala inteira, sem suavizacao (image-rendering: pixelated).",
+ "idioma": "segue o idioma do aparelho: pt -> Bate-Casca; qualquer outro -> Shell Spat",
+ "ancoragem": "centro horizontal da tela, topo em y logico indicado no doc (secao 4)",
+ "cores": {
+  "face": "#FFC45C",
+  "sombra_interna": "#B8435E",
+  "contorno_e_base": "#2A1431"
+ },
+ "itens": [
+  {
+   "arquivo": "logo_bate-casca_pilha_1x.png",
+   "idioma": "pt",
+   "variante": "pilha",
+   "texto": "BATE-CASCA",
+   "w": 106,
+   "h": 40,
+   "escalas": [
+    "_1x (px logico)",
+    "_x2",
+    "_x4"
+   ],
+   "fundo": "transparente"
+  },
+  {
+   "arquivo": "logo_bate-casca_linha_1x.png",
+   "idioma": "pt",
+   "variante": "linha",
+   "texto": "BATE-CASCA",
+   "w": 132,
+   "h": 14,
+   "escalas": [
+    "_1x (px logico)",
+    "_x2",
+    "_x4"
+   ],
+   "fundo": "transparente"
+  },
+  {
+   "arquivo": "logo_shell-spat_pilha_1x.png",
+   "idioma": "en",
+   "variante": "pilha",
+   "texto": "SHELL SPAT",
+   "w": 94,
+   "h": 40,
+   "escalas": [
+    "_1x (px logico)",
+    "_x2",
+    "_x4"
+   ],
+   "fundo": "transparente"
+  },
+  {
+   "arquivo": "logo_shell-spat_linha_1x.png",
+   "idioma": "en",
+   "variante": "linha",
+   "texto": "SHELL SPAT",
+   "w": 124,
+   "h": 14,
+   "escalas": [
+    "_1x (px logico)",
+    "_x2",
+    "_x4"
+   ],
+   "fundo": "transparente"
+  }
+ ]
+}

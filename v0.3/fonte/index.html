@@ -125,6 +125,7 @@
   .ctr { text-align: center; } .rt { text-align: right; }
   .plate { background: var(--ink); border: var(--u) solid var(--bk); box-shadow: 0 0 0 var(--u) var(--ink); padding: calc(var(--u) * 4) calc(var(--u) * 5); position: relative; }
   .plate.goldb { border-color: var(--sky5); }
+  .logoimg { display: block; margin: 0 auto; image-rendering: pixelated; image-rendering: crisp-edges; pointer-events: none; }
   .flexr { display: flex; align-items: center; gap: calc(var(--u) * 4); }
   .sb { justify-content: space-between; }
   .logo { font-family: 'Silkscreen'; font-weight: 700; font-size: calc(var(--u) * 16); line-height: calc(var(--u) * 16); color: var(--sky5); text-transform: uppercase; text-align: center;
@@ -291,6 +292,15 @@ const MOVE_KEY = { fraco: 'ui.btn.jab', forte: 'ui.btn.heavy', bloqueio: 'ui.btn
 
 // ---------- Assets ----------
 const ART = 'assets/arte/v0.1/', SND = 'assets/audio/v0.1/', MARK = 'assets/arte/v0.3-luta/', FONTS = 'assets/arte/v0.3-menu/fontes/';
+// Logo em arte (Diretor de Arte v0.3.1, nota 13, logo/logo.json). pt* -> Bate-Casca; qualquer outro idioma -> Shell Spat.
+// pilha: telas 01, 02 e Hub; linha: espaços baixos. Escolhe o arquivo (_1x, _x2, _x4) que divide a escala inteira k, para ampliar sem borrar.
+const LOGO = 'assets/arte/v0.3-menu/logo/';
+const LOGO_DIM = { 'bate-casca': { pilha: [106, 40], linha: [132, 14] }, 'shell-spat': { pilha: [94, 40], linha: [124, 14] } };
+function logoImg(v, st) {
+  const id = LANG ? 'shell-spat' : 'bate-casca', [w, h] = LOGO_DIM[id][v];
+  const k = L.k || 1, sc = k % 4 === 0 ? 'x4' : k % 2 === 0 ? 'x2' : '1x';
+  return `<img class="logoimg" src="${LOGO}logo_${id}_${v}_${sc}.png" alt="${tx('menu_game_name')}" width="${w}" height="${h}" draggable="false" style="width:calc(var(--u)*${w});height:calc(var(--u)*${h});${st || ''}">`;
+}
 const CHAR_SHEETS_V02 = ['padrao', 'rosinha', 'bigodao', 'pistola'];
 const CHAR_IDS = ['padrao', 'rosinha', 'bigodao', 'pistola'];
 const validChar = id => CHAR_IDS.includes(id) ? id : 'padrao';
@@ -1713,8 +1723,8 @@ const scene2 = (h, inner) => `<div class="scene" style="height:calc(var(--u)*${h
 SCR.titulo = {
   cls: 'clear',
   scene: () => ({ ringY: () => L.H - 320, chars: [{ id: 'padrao', x: 62 }, { id: 'pistola', x: 118, flip: true }] }),
-  html: () => `<div class="plate nail" style="position:absolute;left:calc(var(--u)*24);right:calc(var(--u)*24);top:calc(var(--u)*(var(--ST) + 40));text-align:center">
-      <div class="logo">${tx('menu_game_name')}</div><div class="lg cream" style="margin-top:calc(var(--u)*4)">${tx('menu_title_tagline')}</div></div>
+  html: () => `<div class="plate nail" style="position:absolute;box-sizing:border-box;left:calc(var(--u)*10);width:calc(var(--u)*160);top:calc(var(--u)*(var(--ST) + 42));height:calc(var(--u)*74);padding:0;text-align:center">
+      ${logoImg('pilha', 'position:absolute;left:0;right:0;top:calc(var(--u)*7)')}<div class="lg cream" style="position:absolute;left:0;right:0;top:calc(var(--u)*57)">${tx('menu_title_tagline')}</div></div>
     <div class="plate goldb blink lb" style="position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--u)*(var(--H) - 150));white-space:nowrap">${tx('menu_title_tap')}</div>
     <div class="plate lg" style="position:absolute;right:calc(var(--u)*4);bottom:calc(var(--u)*(var(--SB) + 4));padding:calc(var(--u)*1) calc(var(--u)*3)">${tx('menu_title_version', { version: VERSION })}</div>
     <button data-a="start" style="position:absolute;inset:0" aria-label="${tx('menu_title_tap')}"></button>`,
@@ -1787,8 +1797,9 @@ SCR.hub = {
     const gy = H - 146 - 320 + 286;
     const badge = PROF && PROF.tutorial !== 'completo' ? '<i style="position:absolute;right:calc(var(--u)*-2);top:calc(var(--u)*-2);width:calc(var(--u)*10);height:calc(var(--u)*10);background:#FF5A4E;border:var(--u) solid var(--ink);box-shadow:inset var(--u) var(--u) 0 #FFB09A"></i>' : '';
     const sc = (k, a, ic, extra) => `<button class="b sec" data-a="${a}" style="width:calc(var(--u)*78);height:calc(var(--u)*28);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*3)">${ic}<span>${tx(k)}</span>${extra || ''}</button>`;
-    return `<div class="plate nail" style="position:absolute;left:calc(var(--u)*20);right:calc(var(--u)*20);top:calc(var(--u)*(var(--ST) + 6));text-align:center;padding:calc(var(--u)*4)"><div class="logo">${tx('menu_game_name')}</div></div>
-      ${H >= 380 ? `<div class="plate" style="position:absolute;left:calc(var(--u)*24);right:calc(var(--u)*24);top:calc(var(--u)*(var(--ST) + 52));text-align:center;padding:calc(var(--u)*2) calc(var(--u)*4)">${lines.join('')}</div>` : ''}
+    const tall = H >= 380; // telas baixas: logo em linha numa placa baixa, sem a placa da rádio
+    return `<div class="plate nail" style="position:absolute;box-sizing:border-box;left:calc(var(--u)*14);width:calc(var(--u)*152);top:calc(var(--u)*(var(--ST) + ${tall ? 28 : 6}));height:calc(var(--u)*${tall ? 52 : 26});padding:0">${tall ? logoImg('pilha', 'position:absolute;left:0;right:0;top:calc(var(--u)*5)') : logoImg('linha', 'position:absolute;left:0;right:0;top:calc(var(--u)*5)')}</div>
+      ${tall ? `<div class="plate" style="position:absolute;left:calc(var(--u)*14);right:calc(var(--u)*14);top:calc(var(--u)*(var(--ST) + 86));text-align:center;padding:calc(var(--u)*2) calc(var(--u)*4)">${lines.join('')}</div>` : ''}
       <div class="nameplate" style="top:calc(var(--u)*${gy + 4})">${esc(charShort(MY_CHAR))}</div>
       <div class="rp" style="height:calc(var(--u)*(146 + var(--PH) - 84))">
         <div style="position:absolute;left:calc(var(--u)*8);top:calc(var(--u)*8);display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*4) calc(var(--u)*8)">
@@ -2121,13 +2132,13 @@ $$('.mv').forEach(b => b.setAttribute('aria-label', t(MOVE_KEY[b.dataset.m])));
 $$('.hint2').forEach((h, i) => h.textContent = t(['menu_tmp_hint_fraco', 'menu_tmp_hint_bloqueio', 'menu_tmp_hint_forte'][i]));
 $('#sndbtn').setAttribute('aria-label', t('menu_tmp_snd')); $('#pause').setAttribute('aria-label', t('menu_tmp_pause'));
 
-// ---------- 01 Carregando ----------
+// ---------- 01 Carregando ---------- (logo com o topo em y 120, nota 13 / seção 4 do Diretor de Arte)
 const TIP_N = (Store.get('camarao_v03_sessoes', 0) || 0) + 1; Store.set('camarao_v03_sessoes', TIP_N);
 function loadingScreen(state) {
   const tip = 'menu_load_tip_' + String(1 + Math.floor(Math.random() * (TIP_N <= 3 ? 5 : 12))).padStart(2, '0');
   const el = $('#loading');
   el.innerHTML = `<div id="ldstage" style="position:absolute;left:50%;transform:translateX(-50%);top:0;width:calc(var(--u)*180);height:100%" class="scr show">
-    <div class="cnt mid" style="bottom:calc(var(--u)*8)"><div class="logo" style="margin-bottom:calc(var(--u)*12)">${tx('menu_game_name')}</div>
+    <div class="cnt" style="top:calc(var(--u)*(var(--ST) + 120));bottom:calc(var(--u)*8)">${logoImg('pilha', 'margin-bottom:calc(var(--u)*8)')}
       <div class="ctr">${cv('padrao', 64, 64, { fy: 62, x: 32, cw: 64, ch: 64, st: 'margin:0 auto;display:block' })}</div>
       ${state === 'fail' ? `<div class="lb ctr err">${tx('menu_load_fail_title')}</div><div class="t13 ctr">${tx('menu_load_fail_body')}</div><button class="b pri" onclick="location.reload()">${tx('menu_global_retry')}</button>`
         : `<div class="dial"><canvas data-dial="1" width="168" height="12"></canvas><i></i></div><div class="lg cream ctr" id="ldlabel">${tx('menu_load_label')}</div>`}
