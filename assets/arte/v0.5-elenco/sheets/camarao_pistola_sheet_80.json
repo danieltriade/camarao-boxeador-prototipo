@@ -1,8 +1,8 @@
 {
-  "versao": "0.5",
+  "versao": "0.5-r6",
   "substitui": "v0.4-extras/camarao_pistola_sheet.json (celula 64 -> 80; mesmos nomes de quadros e estados)",
   "personagem": "pistola",
-  "nome": "Dona Pistola - maiô de vó",
+  "nome": "Dona Pistola - maiô de vó (luva gigante ajustada, rodada 6)",
   "imagem": "camarao_pistola_sheet_80.png",
   "imagem_p2": "camarao_pistola_sheet_80_p2.png",
   "celula": {
@@ -216,7 +216,7 @@
           58
         ],
         "glove_back": [
-          64,
+          67,
           36
         ]
       }
@@ -345,7 +345,8 @@
   "novidades": [
     "maio de vo listrado (sem sainha), chinelos",
     "sem oculos: coque solto atras da cabeca, sobrancelha franzida e 2 rugas",
-    "postura curvada, luva gigante so na mao de tras"
+    "postura curvada, luva gigante so na mao de tras",
+    "rodada 6: luva gigante 23% menor, do tamanho da cabeca"
   ],
   "paleta_indices": {
     "0": "transparente",
