@@ -1,0 +1,57 @@
+# Menu v0.3 (Bate-Casca) - código-fonte
+
+Esta pasta guarda o **código-fonte** do menu v0.3. Não é a página publicada: o `fonte/index.html` só funciona depois da build, que embute os textos e a lista de nomes.
+
+## Conteúdo
+
+| Caminho | O que é |
+|---|---|
+| `fonte/index.html` | Jogo + menu (HTML único, sem dependências além do PeerJS por CDN) |
+| `build.mjs` | Build (Node 22, sem pacotes npm). Perfis `teste` e `loja` |
+| `config/nomes_bloqueados.json` | Lista oficial de nomes bloqueados (Community, versão 2) |
+| `licencas/OFL-*.txt` | Licenças OFL 1.1 das fontes Silkscreen e Pixelify Sans |
+| `testes/*.mjs` | Testes automáticos via Chrome headless (CDP) |
+
+## Insumos da build (todos no repositório)
+
+- `v0.3/textos/strings_menu_v0.3.csv` e `v0.3/textos/strings_luta.csv`: cópias dos CSVs do Narrative (a fonte de verdade continua na Estúdio - Base Central; ao mudar lá, copie de novo para cá);
+- `assets/` na raiz: arte v0.1, v0.2, v0.3-luta, v0.3-menu (logo e fontes com os `OFL-*.txt`) e áudio v0.1.
+
+## Publicação (GitHub Pages)
+
+O workflow `.github/workflows/pages.yml` roda a cada push na `main` (ou manualmente): faz a build de **loja**, confere o pacote (licenças presentes, sem `fonte/`, `testes/`, `textos/` nem "Playtest (dev)") e publica **só** essa saída pelo fluxo oficial do Pages. Não usa segredos. A build de teste nunca vai para o site.
+
+## Como rodar localmente
+
+```bash
+# na raiz do repositório
+C="--assets . --csv-menu v0.3/textos/strings_menu_v0.3.csv --csv-luta v0.3/textos/strings_luta.csv"
+node v0.3/build.mjs teste --out /tmp/srv/teste $C   # com a área de dev (tela 20, regras alternativas, exportar CSV)
+node v0.3/build.mjs loja  --out /tmp/srv/loja  $C   # sem a área de dev; FALHA com código 1 se sobrar vestígio
+cd /tmp/srv && python3 -m http.server 8770          # abra http://127.0.0.1:8770/teste/
+```
+
+## Testes
+
+```bash
+cd /tmp/srv && python3 -m http.server 8770 &
+node v0.3/testes/t_menu.mjs   http://127.0.0.1:8770/teste/ /tmp/prints pt-BR   # e en-US
+node v0.3/testes/t_loja.mjs   http://127.0.0.1:8770/loja/  /tmp/prints
+node v0.3/testes/t_nomes.mjs  http://127.0.0.1:8770/teste/ /tmp/prints
+node v0.3/testes/t_online.mjs http://127.0.0.1:8770/teste/ /tmp/prints   # usa o servidor público do PeerJS, precisa de internet
+```
+
+Cada teste termina com `"errors": []` e `"bad": []` quando passa. Precisa do Chrome/Chromium instalado.
+
+## Nome do jogo
+
+O nome vem de um ponto único: a chave `menu_game_name` (`TMP` no `fonte/index.html`; se o Narrative criar a chave no CSV, o CSV vence). Ela alimenta o texto alternativo do logo em imagem (telas 01, 02 e 07) e o título da aba; a build grava o mesmo nome no `<title>`.
+
+## Logo (v0.3.1 do Diretor de Arte)
+
+O logo é imagem, em `assets/arte/v0.3-menu/logo/` (nesta branch, na raiz do repositório). O idioma `pt*` mostra Bate-Casca e qualquer outro mostra Shell Spat.
+
+- A versão `pilha` (106x40 ou 94x40) aparece nas telas 01 (topo em y 120), 02 (placa de 160x74 em x 10, y 42, com o logo no topo em y 50) e 07 (placa de 152x52, com o logo no topo em y 34).
+- Em telas baixas (H < 380) o Hub usa a versão `linha` (132x14 ou 124x14).
+- O arquivo escolhido (`_1x`, `_x2` ou `_x4`) é o que divide a escala inteira, para ampliar em pixel exato com `image-rendering: pixelated`.
+- O texto alternativo vem da chave `menu_game_name`.

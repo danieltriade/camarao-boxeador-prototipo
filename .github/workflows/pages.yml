@@ -1,0 +1,65 @@
+# Publica no GitHub Pages SÓ a build de loja da v0.3 (sem fonte/, testes, textos-fonte nem notas).
+# A build de loja remove a área de dev e falha (código 1) se sobrar "Playtest (dev)" ou código de dev no pacote.
+# Não usa segredos: só o token automático do Actions com as permissões abaixo.
+name: Publicar loja no Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build de loja
+        run: |
+          node v0.3/build.mjs loja --out _site --assets . \
+            --csv-menu v0.3/textos/strings_menu_v0.3.csv \
+            --csv-luta v0.3/textos/strings_luta.csv \
+            --build "${{ github.run_number }}"
+
+      - name: Conferir o pacote antes de publicar
+        run: |
+          set -e
+          for f in index.html config/nomes_bloqueados.json \
+                   licencas/OFL-Silkscreen.txt licencas/OFL-PixelifySans.txt \
+                   assets/arte/v0.3-menu/fontes/OFL-Silkscreen.txt assets/arte/v0.3-menu/fontes/OFL-PixelifySans.txt; do
+            test -s "_site/$f" || { echo "faltando no pacote: $f"; exit 1; }
+          done
+          for d in fonte testes textos v0.3 v0.1; do
+            test ! -e "_site/$d" || { echo "não pode ir para o site: $d"; exit 1; }
+          done
+          if grep -rl "Playtest (dev)" _site; then echo "área de dev no pacote"; exit 1; fi
+          find _site -type f | sort
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
