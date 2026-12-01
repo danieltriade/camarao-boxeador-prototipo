@@ -34,6 +34,9 @@ jobs:
             --csv-luta v0.3/textos/strings_luta.csv \
             --build "${{ github.run_number }}"
 
+      - name: Manter a v0.1 em /v0.1/ (versão histórica, sem build)
+        run: cp -r v0.1 _site/v0.1
+
       - name: Conferir o pacote antes de publicar
         run: |
           set -e
@@ -42,7 +45,8 @@ jobs:
                    assets/arte/v0.3-menu/fontes/OFL-Silkscreen.txt assets/arte/v0.3-menu/fontes/OFL-PixelifySans.txt; do
             test -s "_site/$f" || { echo "faltando no pacote: $f"; exit 1; }
           done
-          for d in fonte testes textos v0.3 v0.1; do
+          test -s _site/v0.1/index.html || { echo "faltando no pacote: v0.1/index.html"; exit 1; }
+          for d in fonte testes textos v0.3; do
             test ! -e "_site/$d" || { echo "não pode ir para o site: $d"; exit 1; }
           done
           if grep -rl "Playtest (dev)" _site; then echo "área de dev no pacote"; exit 1; fi

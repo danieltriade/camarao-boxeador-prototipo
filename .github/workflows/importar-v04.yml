@@ -1,0 +1,30 @@
+# Uso único: importa os extras v0.4 (arte + código) empacotados pelo Tech Lead. Será removido logo depois.
+# A URL do pacote vem como entrada do disparo manual (não fica no repositório) e o SHA-256 é conferido antes de aplicar.
+name: Importar extras v0.4 (uso único)
+on:
+  workflow_dispatch:
+    inputs:
+      url: { description: 'URL temporária do pacote', required: true }
+      sha256: { description: 'SHA-256 esperado', required: true }
+permissions:
+  contents: write
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar e conferir o pacote
+        env: { URL: '${{ inputs.url }}', SUM: '${{ inputs.sha256 }}' }
+        run: |
+          curl -sSfL "$URL" -o /tmp/v04.tar.gz
+          echo "$SUM  /tmp/v04.tar.gz" | sha256sum -c -
+          tar -tzf /tmp/v04.tar.gz | grep -E '^(\.github/|/|\.\./)' && { echo "caminho proibido no pacote"; exit 1; } || true
+          tar -xzf /tmp/v04.tar.gz
+          git status --short
+      - name: Commitar com o e-mail noreply
+        run: |
+          git config user.name "danieltriade"
+          git config user.email "346521101+danieltriade@users.noreply.github.com"
+          git add -A
+          git commit -m "feat: extras em pixel art v0.4 (radio, despertador, expressoes, onomatopeias, forte com 2 antecipacoes)"
+          git push
