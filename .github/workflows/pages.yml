@@ -1,12 +1,17 @@
 # Publica no GitHub Pages SÓ a build de loja da v0.3 (sem fonte/, testes, textos-fonte nem notas).
 # A build de loja remove a área de dev e falha (código 1) se sobrar "Playtest (dev)" ou código de dev no pacote.
-# Não usa segredos: só o token automático do Actions com as permissões abaixo.
+# Build de teste do playtest (DEC-012): vai para uma subpasta não divulgada, cujo nome fica no segredo
+# PLAYTEST_PATH (não aparece no código nem nos logs). Sai do ar sozinha: depois de 15/12/2026 (horário de
+# Brasília) a subpasta não é mais montada, e o agendamento de 16/12 republica o site sem ela.
 name: Publicar loja no Pages
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '10 3 16 12 *'   # 16/12 00:10 BRT: republica sem a build de teste
+    - cron: '10 15 16 12 *'  # 16/12 12:10 BRT: reserva, caso o primeiro atrase ou falhe
 
 permissions:
   contents: read
@@ -51,6 +56,22 @@ jobs:
           done
           if grep -rl "Playtest (dev)" _site; then echo "área de dev no pacote"; exit 1; fi
           find _site -type f | sort
+
+      - name: Build de teste do playtest (subpasta não divulgada, até 15/12/2026)
+        env:
+          PLAYTEST_PATH: ${{ secrets.PLAYTEST_PATH }}
+        run: |
+          set -e
+          HOJE=$(TZ=America/Sao_Paulo date +%Y%m%d)
+          if [ -z "$PLAYTEST_PATH" ] || [ "$HOJE" -gt 20261215 ]; then echo "build de teste: fora do ar"; exit 0; fi
+          case "$PLAYTEST_PATH" in *[!a-z0-9-]*|'') echo "PLAYTEST_PATH inválido"; exit 1;; esac
+          node v0.3/build.mjs teste --out "_site/$PLAYTEST_PATH" --assets . \
+            --csv-menu v0.3/textos/strings_menu_v0.3.csv \
+            --csv-luta v0.3/textos/strings_luta.csv \
+            --build "${{ github.run_number }}" > /dev/null
+          sed -i '0,/<head>/s//<head><meta name="robots" content="noindex,nofollow">/' "_site/$PLAYTEST_PATH/index.html"
+          grep -q 'Exportar CSV' "_site/$PLAYTEST_PATH/index.html"
+          echo "build de teste: no ar"
 
       - uses: actions/configure-pages@v5
 
