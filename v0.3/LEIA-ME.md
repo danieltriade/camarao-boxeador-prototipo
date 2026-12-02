@@ -47,14 +47,18 @@ Cada teste termina com `"errors": []` e `"bad": []` quando passa. Precisa do Chr
 
 O nome vem de um ponto único: a chave `menu_game_name` (`TMP` no `fonte/index.html`; se o Narrative criar a chave no CSV, o CSV vence). Ela alimenta o texto alternativo do logo em imagem (telas 01, 02 e 07) e o título da aba; a build grava o mesmo nome no `<title>`.
 
-## Logo (v0.3.1 do Diretor de Arte)
+## Logo (v0.6 final do Diretor de Arte, direção A "Letreiro de Fliperama", 02/12/2026)
 
-O logo é imagem, em `assets/arte/v0.3-menu/logo/` (nesta branch, na raiz do repositório). O idioma `pt*` mostra Bate-Casca e qualquer outro mostra Shell Spat.
+O logo é imagem, em `assets/arte/v0.6-logo/final/logo/` (e a folha da animação em `assets/arte/v0.6-logo/final/animacao/`). O idioma `pt*` mostra BATE-CASCA e qualquer outro mostra SHELL SPAT. O logo v0.3.1 (`assets/arte/v0.3-menu/logo/`) saiu da build.
 
-- A versão `pilha` (106x40 ou 94x40) aparece nas telas 01 (topo em y 120), 02 (placa de 160x74 em x 10, y 42, com o logo no topo em y 50) e 07 (placa de 152x52, com o logo no topo em y 34).
-- Em telas baixas (H < 380) o Hub usa a versão `linha` (132x14 ou 124x14).
-- O arquivo escolhido (`_1x`, `_x2` ou `_x4`) é o que divide a escala inteira, para ampliar em pixel exato com `image-rendering: pixelated`.
-- O texto alternativo vem da chave `menu_game_name`.
+- **02 Título:** `pilha` (122x79 ou 121x78) solto no céu, topo em `ST + 14`, sem placa; a frase fica numa tarja de tinta de 13 px, 5 px abaixo do logo.
+- **Animação (só no título):** entrada uma vez (quadros 0-5, 340 ms) e brilho (quadros 6-19, 700 ms) 1 s depois e a cada 4 s de início a início (`TITLE_ANIM`). O quadro é desenhado num canvas em `(x_logo, y_logo - 28)`; entre brilhos aparece o PNG parado. O timer para em qualquer troca de tela.
+- **Reduzir movimento** (opção do jogo ou `prefers-reduced-motion`): sem entrada, sem brilho e sem timer; só o PNG parado.
+- **01 Carregando:** topo da coluna = `ST + max(12, min(120, H - 8 - altura_da_coluna))`, com a coluna medida de verdade (a dica sorteada pode ter 2 ou 3 linhas; a nota usa 164 px para 2 linhas).
+- **07 Hub:** logo solto. `H - ST >= 380`: `pilha` em `ST + 6` e a placa da rádio 4 px abaixo. Senão: `linha` (129x21 ou 128x21) em `ST + 8` e uma placa de saudação 5 px abaixo (1 linha; 2 com o placar se H >= 340).
+- **Créditos:** `linha` no topo. `logoFile(variante, escala)` devolve o arquivo certo para o card de compartilhar (escala inteira, `_x4` ou maior) quando ele existir.
+- O arquivo (`_1x`, `_x2` ou `_x4`) é o que divide a escala inteira k; o logo é posicionado em pixel inteiro (`floor((180 - w) / 2)`).
+- Teste: `node v0.3/testes/t_logo.mjs URL PASTA` (5 tamanhos x PT/EN + Reduzir movimento; prints `v06_logo_*`).
 
 ## Extras em pixel art v0.4 (DEC-011)
 

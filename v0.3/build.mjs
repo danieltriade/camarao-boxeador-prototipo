@@ -84,8 +84,9 @@ if (ASSETS) {
     'assets/arte/v0.3-menu/fontes/OFL-Silkscreen.txt', 'assets/arte/v0.3-menu/fontes/OFL-PixelifySans.txt',
     'assets/audio/v0.1/manifest.json',
   ];
-  // Logo em arte (v0.3.1): pilha e linha, PT e EN, nas três escalas
-  for (const id of ['bate-casca', 'shell-spat']) for (const v of ['pilha', 'linha']) for (const sc of ['1x', 'x2', 'x4']) want.push(`assets/arte/v0.3-menu/logo/logo_${id}_${v}_${sc}.png`);
+  // Logo em arte (v0.6 final, direção A): pilha e linha, PT e EN, nas três escalas, e a folha de animação do título
+  for (const id of ['bate-casca', 'shell-spat']) { for (const v of ['pilha', 'linha']) for (const sc of ['1x', 'x2', 'x4']) want.push(`assets/arte/v0.6-logo/final/logo/logo_${id}_${v}_${sc}.png`); want.push(`assets/arte/v0.6-logo/final/animacao/logo_${id}_titulo_folha_1x.png`); }
+  want.push('assets/arte/v0.6-logo/final/animacao/logo_animacao.json');
   // v0.4 (DEC-011): corpos com forte_antecipa_2, retratos do placar, rádio, despertador e onomatopeias
   for (const id of ['padrao', 'rosinha', 'bigodao', 'pistola']) for (const s of ['.json', '.png', '_p2.png']) { want.push(`assets/arte/v0.5-elenco/sheets/camarao_${id}_sheet_80${s}`); want.push(`assets/arte/v0.5-elenco/expressoes/expressoes_${id}_v05${s}`); }
   for (const s of ['ui_extras_sheet', 'fx_extras_sheet']) for (const e of ['.json', '.png']) want.push(`assets/arte/v0.4-extras/${s}${e}`);

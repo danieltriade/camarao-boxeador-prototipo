@@ -1,0 +1,69 @@
+{
+ "versao": "v0.6 final (direcao A - Letreiro de Fliperama)",
+ "data": "02/12/2026",
+ "autor": "Diretor de Arte",
+ "regras": "Escala inteira, filtro nearest, sem suavizacao (image-rendering: pixelated). Fundo transparente. So paleta Mare 32. Escolher _1x/_x2/_x4 pelo divisor de k (mesma regra do v0.3.1).",
+ "idioma": "pt* -> bate-casca; qualquer outro -> shell-spat (igual ao v0.3.1)",
+ "uso": {
+  "pilha": "02 Titulo, 01 Carregando, 07 Hub quando H >= 380",
+  "linha": "07 Hub quando H < 380, Creditos e card de compartilhar"
+ },
+ "itens": [
+  {
+   "arquivo": "logo_bate-casca_pilha_1x.png",
+   "idioma": "pt",
+   "texto": "BATE-CASCA",
+   "variante": "pilha",
+   "w": 122,
+   "h": 79,
+   "escalas": [
+    "_1x",
+    "_x2",
+    "_x4"
+   ],
+   "fundo": "transparente"
+  },
+  {
+   "arquivo": "logo_bate-casca_linha_1x.png",
+   "idioma": "pt",
+   "texto": "BATE-CASCA",
+   "variante": "linha",
+   "w": 129,
+   "h": 21,
+   "escalas": [
+    "_1x",
+    "_x2",
+    "_x4"
+   ],
+   "fundo": "transparente"
+  },
+  {
+   "arquivo": "logo_shell-spat_pilha_1x.png",
+   "idioma": "en",
+   "texto": "SHELLSPAT",
+   "variante": "pilha",
+   "w": 121,
+   "h": 78,
+   "escalas": [
+    "_1x",
+    "_x2",
+    "_x4"
+   ],
+   "fundo": "transparente"
+  },
+  {
+   "arquivo": "logo_shell-spat_linha_1x.png",
+   "idioma": "en",
+   "texto": "SHELL SPAT",
+   "variante": "linha",
+   "w": 128,
+   "h": 21,
+   "escalas": [
+    "_1x",
+    "_x2",
+    "_x4"
+   ],
+   "fundo": "transparente"
+  }
+ ]
+}

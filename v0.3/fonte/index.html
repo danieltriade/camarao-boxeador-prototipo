@@ -331,15 +331,21 @@ const MOVE_KEY = { fraco: 'ui.btn.jab', forte: 'ui.btn.heavy', bloqueio: 'ui.btn
 
 // ---------- Assets ----------
 const ART = 'assets/arte/v0.1/', SND = 'assets/audio/v0.1/', MARK = 'assets/arte/v0.3-luta/', FONTS = 'assets/arte/v0.3-menu/fontes/';
-// Logo em arte (Diretor de Arte v0.3.1, nota 13, logo/logo.json). pt* -> Bate-Casca; qualquer outro idioma -> Shell Spat.
-// pilha: telas 01, 02 e Hub; linha: espaços baixos. Escolhe o arquivo (_1x, _x2, _x4) que divide a escala inteira k, para ampliar sem borrar.
-const LOGO = 'assets/arte/v0.3-menu/logo/';
-const LOGO_DIM = { 'bate-casca': { pilha: [106, 40], linha: [132, 14] }, 'shell-spat': { pilha: [94, 40], linha: [124, 14] } };
-function logoImg(v, st) {
-  const id = LANG ? 'shell-spat' : 'bate-casca', [w, h] = LOGO_DIM[id][v];
-  const k = L.k || 1, sc = k % 4 === 0 ? 'x4' : k % 2 === 0 ? 'x2' : '1x';
-  return `<img class="logoimg" src="${LOGO}logo_${id}_${v}_${sc}.png" alt="${tx('menu_game_name')}" width="${w}" height="${h}" draggable="false" style="width:calc(var(--u)*${w});height:calc(var(--u)*${h});${st || ''}">`;
+// Logo em arte (Diretor de Arte v0.6 final, direção A "Letreiro de Fliperama", logo/logo_final.json). pt* -> Bate-Casca; qualquer outro idioma -> Shell Spat.
+// pilha: telas 01, 02 e Hub alto; linha: Hub baixo, Créditos e card de compartilhar. Escolhe o arquivo (_1x, _x2, _x4) que divide a escala inteira k, para ampliar sem borrar.
+const LOGO = 'assets/arte/v0.6-logo/final/logo/', LOGO_ANIM = 'assets/arte/v0.6-logo/final/animacao/';
+const LOGO_DIM = { 'bate-casca': { pilha: [122, 79], linha: [129, 21] }, 'shell-spat': { pilha: [121, 78], linha: [128, 21] } };
+const logoId = () => LANG ? 'shell-spat' : 'bate-casca';
+const logoDim = v => LOGO_DIM[logoId()][v];
+const logoX = v => Math.floor((LW - logoDim(v)[0]) / 2); // canto esquerdo em pixel inteiro do palco (centrar com margin auto daria meio pixel nas larguras ímpares)
+// Arquivo pela escala inteira de quem desenha (tela: k; card de compartilhar: a escala do card, _x4 ou maior)
+const logoFile = (v, k) => `${LOGO}logo_${logoId()}_${v}_${k % 4 === 0 ? 'x4' : k % 2 === 0 ? 'x2' : '1x'}.png`;
+function logoImg(v, st, id) {
+  const [w, h] = logoDim(v);
+  return `<img class="logoimg"${id ? ` id="${id}"` : ''} src="${logoFile(v, L.k || 1)}" alt="${tx('menu_game_name')}" width="${w}" height="${h}" draggable="false" style="width:calc(var(--u)*${w});height:calc(var(--u)*${h});${st || ''}">`;
 }
+// Logo solto no palco: topo em ST + y, centrado em pixel inteiro
+const logoAt = (v, y, id) => logoImg(v, `position:absolute;margin:0;left:calc(var(--u)*${logoX(v)});top:calc(var(--u)*(var(--ST) + ${y}))`, id);
 const CHAR_SHEETS_V02 = ['padrao', 'rosinha', 'bigodao', 'pistola'];
 // Escala dos corpos na luta (inteira, para manter o pixel exato). Ponto único para o elenco redesenhado (maior) do Diretor de Arte.
 const CHAR_SCALE = 1;
@@ -1848,10 +1854,11 @@ const NAV = {
   replace(id) { this.stack[this.stack.length - 1] = id; this.render(id, 'fwd'); },
   reset(ids) { this.stack = ids.slice(); this.render(this.top(), 'bwd'); },
   pop() { if (this.stack.length > 1) { this.stack.pop(); this.render(this.top(), 'bwd'); } },
-  hideAll() { this.closeSheet(); $$('#ui .scr').forEach(s => s.remove()); MS = null; },
+  hideAll() { TITLE_ANIM.stop(); this.closeSheet(); $$('#ui .scr').forEach(s => s.remove()); MS = null; },
   render(id, dir, opts) {
     this.closeSheet();
     const def = SCR[id]; if (!def) return;
+    TITLE_ANIM.stop(); // o brilho do logo só existe no título: qualquer troca de tela para o timer
     $$('#ui .scr:not(.ov)').forEach(s => s.remove());
     this.guardUntil = now() + 250; // o dedo que trocou de tela não aciona nada na tela nova (clique fantasma)
     MS = def.scene ? def.scene() : null;
@@ -1982,12 +1989,64 @@ const scene2 = (h, inner) => `<div class="scene" style="height:calc(var(--u)*${h
 SCR.titulo = {
   cls: 'clear',
   scene: () => ({ ringY: () => L.H - 320, chars: [{ id: 'padrao', x: 62 }, { id: 'pistola', x: 118, flip: true }] }),
-  html: () => `<div class="plate nail" style="position:absolute;box-sizing:border-box;left:calc(var(--u)*10);width:calc(var(--u)*160);top:calc(var(--u)*(var(--ST) + 42));height:calc(var(--u)*74);padding:0;text-align:center">
-      ${logoImg('pilha', 'position:absolute;left:0;right:0;top:calc(var(--u)*7)')}<div class="lg cream" style="position:absolute;left:0;right:0;top:calc(var(--u)*57)">${tx('menu_title_tagline')}</div></div>
+  // Logo pilha solto no céu (sem placa), topo em ST + 14; frase numa tarja de tinta 5 px abaixo (texto em +8). Nota do Diretor de Arte v0.6, seção 2.2.
+  html: () => {
+    const [, h] = logoDim('pilha'), A = TITLE_ANIM.canRun();
+    const f = A ? LOGO_ANIM_J[logoId()] : null;
+    return `${logoAt('pilha', TITLE_Y, 'titlelogo').replace('style="', `style="${A ? 'visibility:hidden;' : ''}`)}
+    ${f ? `<canvas id="titleanim" width="${f.w}" height="${f.h}" aria-hidden="true" style="position:absolute;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges;visibility:hidden;left:calc(var(--u)*${logoX('pilha') - f.ax});top:calc(var(--u)*(var(--ST) + ${TITLE_Y - f.ay}));width:calc(var(--u)*${f.w});height:calc(var(--u)*${f.h})"></canvas>` : ''}
+    <div style="position:absolute;left:0;right:0;text-align:center;top:calc(var(--u)*(var(--ST) + ${TITLE_Y + h + 5}))"><span class="lg cream" id="titletag" style="display:inline-block;box-sizing:border-box;height:calc(var(--u)*13);padding:calc(var(--u)*3) calc(var(--u)*5) 0;background:var(--ink);white-space:nowrap">${tx('menu_title_tagline')}</span></div>
     <div class="plate goldb blink lb" style="position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--u)*(var(--H) - 150));white-space:nowrap">${tx('menu_title_tap')}</div>
     <div class="plate lg" style="position:absolute;right:calc(var(--u)*4);bottom:calc(var(--u)*(var(--SB) + 4));padding:calc(var(--u)*1) calc(var(--u)*3)">${tx('menu_title_version', { version: VERSION })}</div>
-    <button data-a="start" style="position:absolute;inset:0" aria-label="${tx('menu_title_tap')}"></button>`,
+    <button data-a="start" style="position:absolute;inset:0" aria-label="${tx('menu_title_tap')}"></button>`;
+  },
+  after: el => TITLE_ANIM.start(el),
   back: () => exitApp(),
+};
+// Animação do logo, só no 02 Título (animacao/logo_animacao.json): entrada uma vez (quadros 0-5) e brilho (6-19) 1 s depois e a cada 4 s de início a início.
+// "Reduzir movimento" (opção do jogo ou do sistema): sem entrada, sem brilho e sem timer; fica o PNG parado. O timer para ao sair da tela.
+const TITLE_Y = 14;
+const LOGO_ANIM_J = {}; // id -> { w, h, ax, ay, q: [{x, ms}], ent, bri, per, first, img }
+function loadLogoAnim() {
+  return loadJSON(LOGO_ANIM + 'logo_animacao.json').then(j => Promise.all([['bate-casca', 'pt'], ['shell-spat', 'en']].map(([id, lg]) => {
+    const d = j.linguas[lg];
+    return loadImg(LOGO_ANIM + d.folha.split('/').pop()).then(img => {
+      LOGO_ANIM_J[id] = { w: d.quadro_w, h: d.quadro_h, ax: d.ancora_do_logo_parado_no_quadro.x, ay: d.ancora_do_logo_parado_no_quadro.y,
+        q: d.quadros.map(q => ({ x: q.x, y: q.y, ms: q.ms })), ent: d.entrada.quadros, bri: d.brilho.quadros, per: d.brilho.periodo_ms, first: d.brilho.primeiro_apos_entrada_ms, img };
+    });
+  }))).catch(e => { console.warn('animação do logo indisponível; fica o logo parado', e); });
+}
+const TITLE_ANIM = {
+  tid: 0, el: null, stats: { entradas: 0, brilhos: 0, quadros: 0 },
+  canRun() { return !COMFORT.motion && !sysReduce && !!LOGO_ANIM_J[logoId()]; },
+  running() { return !!this.tid; },
+  stop() {
+    clearTimeout(this.tid); this.tid = 0;
+    const el = this.el; this.el = null;
+    if (el) { const i = el.querySelector('#titlelogo'), c = el.querySelector('#titleanim'); if (i) i.style.visibility = ''; if (c) c.style.visibility = 'hidden'; }
+  },
+  start(el) {
+    this.stop();
+    if (!this.canRun() || !el.querySelector('#titleanim')) { const i = el.querySelector('#titlelogo'); if (i) i.style.visibility = ''; return; }
+    this.el = el;
+    const f = LOGO_ANIM_J[logoId()], c = el.querySelector('#titleanim'), img = el.querySelector('#titlelogo'), g = c.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    const alive = () => this.el === el && el.isConnected && NAV.top() === 'titulo' && !G.mode && this.canRun();
+    const wait = (fn, ms) => { this.tid = setTimeout(() => { if (alive()) fn(); else this.stop(); }, ms); };
+    const play = (list, done) => {
+      let i = 0;
+      img.style.visibility = 'hidden'; c.style.visibility = '';
+      const step = () => {
+        const q = f.q[list[i]];
+        g.clearRect(0, 0, f.w, f.h); g.drawImage(f.img, q.x, q.y, f.w, f.h, 0, 0, f.w, f.h); this.stats.quadros++;
+        i++; wait(i < list.length ? step : () => { img.style.visibility = ''; c.style.visibility = 'hidden'; done(); }, q.ms);
+      };
+      step();
+    };
+    const shine = () => { const t0 = now(); this.stats.brilhos++; play(f.bri, () => wait(shine, Math.max(0, f.per - (now() - t0)))); };
+    this.stats.entradas++;
+    play(f.ent, () => wait(shine, f.first));
+  },
 };
 // 04 Tutorial: fim
 SCR.tutfim = {
@@ -2057,9 +2116,12 @@ SCR.hub = {
     const gy = H - HUB_RP() - 320 + 286;
     const badge = PROF && PROF.tutorial !== 'completo' ? '<i style="position:absolute;right:calc(var(--u)*-2);top:calc(var(--u)*-2);width:calc(var(--u)*10);height:calc(var(--u)*10);background:#FF5A4E;border:var(--u) solid var(--ink);box-shadow:inset var(--u) var(--u) 0 #FFB09A"></i>' : '';
     const sc = (k, a, ic, extra) => `<button class="b sec" data-a="${a}" style="width:calc(var(--u)*78);height:calc(var(--u)*28);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*3)">${ic}<span>${tx(k)}</span>${extra || ''}</button>`;
-    const tall = H >= 380; // telas baixas: logo em linha numa placa baixa, sem a placa da rádio
-    return `<div class="plate nail" style="position:absolute;box-sizing:border-box;left:calc(var(--u)*14);width:calc(var(--u)*152);top:calc(var(--u)*(var(--ST) + ${tall ? 28 : 6}));height:calc(var(--u)*${tall ? 52 : 26});padding:0">${tall ? logoImg('pilha', 'position:absolute;left:0;right:0;top:calc(var(--u)*5)') : logoImg('linha', 'position:absolute;left:0;right:0;top:calc(var(--u)*5)')}</div>
-      ${tall ? `<div class="plate" style="position:absolute;left:calc(var(--u)*14);right:calc(var(--u)*14);top:calc(var(--u)*(var(--ST) + 86));text-align:center;padding:calc(var(--u)*2) calc(var(--u)*4)">${lines.join('')}</div>` : ''}
+    // Logo solto, sem placa (nota v0.6, seção 2.4). Troca pela altura útil: alto = H - ST >= 380 (aparelho com entalhe não aperta).
+    // Alto: pilha em ST + 6 e a placa da rádio 4 px abaixo. Baixo: linha em ST + 8 e uma placa de saudação 5 px abaixo (1 linha; 2 com o placar se H >= 340).
+    const tall = H - L.ST >= 380, v = tall ? 'pilha' : 'linha', ly = tall ? 6 : 8, py = ly + logoDim(v)[1] + (tall ? 4 : 5);
+    const shown = tall ? lines : lines.slice(0, H >= 340 ? 2 : 1);
+    return `${logoAt(v, ly, 'hublogo')}
+      <div class="plate" id="hubplate" style="position:absolute;left:calc(var(--u)*14);right:calc(var(--u)*14);top:calc(var(--u)*(var(--ST) + ${py}));text-align:center;padding:calc(var(--u)*2) calc(var(--u)*4)">${shown.join('')}</div>
       <div class="nameplate" style="top:calc(var(--u)*${gy + 4})">${esc(charShort(MY_CHAR))}</div>
       <div class="rp" style="height:calc(var(--u)*${HUB_RP()})">
         <div style="position:absolute;left:calc(var(--u)*8);top:calc(var(--u)*8);display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*4) calc(var(--u)*8)">
@@ -2247,6 +2309,7 @@ SCR.opcoes = {
 // 19 Créditos (a versão tem o gatilho escondido só na build de teste)
 SCR.creditos = {
   html: () => `${ttl('menu_cred_title')}<div class="cnt">
+      ${logoImg('linha', `margin:0 0 0 calc(var(--u)*${logoX('linha') - 8})`, 'credlogo')}
       <div class="plate goldb ctr"><div class="lg rose">${tx('menu_cred_by')}</div><div class="lb">${tx('menu_cred_by_name')}</div></div>
       ${scene2c('deco', 78, cv('padrao', 82, 76, { fy: 74, x: 41, mk: 0, cw: 82, st: 'left:0' }) + cv('pistola', 82, 76, { fy: 74, x: 41, flip: true, mk: 1, cw: 82, st: 'left:calc(var(--u)*82)' }))}
       <div class="t13 ctr">${tx('menu_cred_footer')}</div>
@@ -2393,18 +2456,25 @@ $$('.mv').forEach(b => b.setAttribute('aria-label', t(MOVE_KEY[b.dataset.m])));
 $$('.hint2').forEach((h, i) => h.textContent = t(['menu_tmp_hint_fraco', 'menu_tmp_hint_bloqueio', 'menu_tmp_hint_forte'][i]));
 $('#sndbtn').setAttribute('aria-label', t('menu_tmp_snd')); $('#pause').setAttribute('aria-label', t('menu_tmp_pause'));
 
-// ---------- 01 Carregando ---------- (logo com o topo em y 120, nota 13 / seção 4 do Diretor de Arte)
+// ---------- 01 Carregando ---------- (nota v0.6, seção 2.3: topo = ST + max(12, min(120, H - 8 - h_logo - 164)); 164 = margem, camarão, dial, rótulo e dica de 2 linhas)
 const TIP_N = (Store.get('camarao_v03_sessoes', 0) || 0) + 1; Store.set('camarao_v03_sessoes', TIP_N);
 function loadingScreen(state) {
   const tip = 'menu_load_tip_' + String(1 + Math.floor(Math.random() * (TIP_N <= 3 ? 5 : 12))).padStart(2, '0');
   const el = $('#loading');
-  el.innerHTML = `<div id="ldstage" style="position:absolute;left:50%;transform:translateX(-50%);top:0;width:calc(var(--u)*180);height:100%" class="scr show">
-    <div class="cnt" style="top:calc(var(--u)*(var(--ST) + 120));bottom:calc(var(--u)*8)">${logoImg('pilha', 'margin-bottom:calc(var(--u)*8)')}
+  el.innerHTML = `<div id="ldstage" style="position:absolute;left:${$('#stage').style.left || '0'};top:0;width:calc(var(--u)*180);height:100%" class="scr show">
+    <div class="cnt" style="top:calc(var(--u)*(var(--ST) + max(12, min(120, var(--H) - ${8 + logoDim('pilha')[1] + 164}))));bottom:calc(var(--u)*8)">${logoImg('pilha', `margin:0 0 calc(var(--u)*8) calc(var(--u)*${logoX('pilha') - 8})`, 'loadlogo')}
       <div class="ctr">${cv('padrao', 64, 64, { fy: 62, x: 32, cw: 64, ch: 64, st: 'margin:0 auto;display:block' })}</div>
       ${state === 'fail' ? `<div class="lb ctr err">${tx('menu_load_fail_title')}</div><div class="t13 ctr">${tx('menu_load_fail_body')}</div><button class="b pri" onclick="location.reload()">${tx('menu_global_retry')}</button>`
         : `<div class="dial"><canvas data-dial="1" width="168" height="12"></canvas><i></i></div><div class="lg cream ctr" id="ldlabel">${tx('menu_load_label')}</div>`}
       <div class="plate ctr" style="margin-top:calc(var(--u)*12)"><div class="lg rose">${tx('menu_load_tip_header')}</div><div class="t13">${tx(tip)}</div></div></div></div>`;
   el.style.display = 'block';
+  // A fórmula da nota usa 164 px para o que vem abaixo do logo; a dica sorteada pode ter 2 ou 3 linhas, então mede a coluna de verdade
+  // e usa a mesma regra: o topo mais perto de 120 que ainda deixa a coluna inteira acima de H - 8 (nunca acima de 12).
+  const c = el.querySelector('.cnt'), lo = el.querySelector('#loadlogo'), last = c && c.lastElementChild;
+  if (c && lo && last && L.u) {
+    const need = (last.getBoundingClientRect().bottom - lo.getBoundingClientRect().top) / L.u;
+    c.style.top = `calc(var(--u)*(var(--ST) + ${Math.max(12, Math.min(120, Math.floor(L.H - 8 - need)))}))`;
+  }
 }
 loadingScreen();
 const slowT = setTimeout(() => { const l = $('#ldlabel'); if (l) l.textContent = t('menu_load_slow'); }, 10000);
@@ -2417,6 +2487,7 @@ const artReady = Promise.all([
   loadJSON(EXTRAS + 'ui_extras_sheet.json').then(j => { J.uix = j; J.uixIdx = {}; j.itens.forEach(it => J.uixIdx[it.name] = it); return loadImg(EXTRAS + j.imagem); }).then(i => { IMG.uix = i; }),
   loadJSON(EXTRAS + 'fx_extras_sheet.json').then(j => { J.fxx = j; J.fxxIdx = {}; j.quadros.forEach(q => J.fxxIdx[q.name] = q); return loadImg(EXTRAS + j.imagem); }).then(i => { IMG.fxx = i; }),
   loadArena(),
+  loadLogoAnim(),
   loadJSON(EXTRAS + 'fx_onomatopeias_sheet.json').then(j => { const idx = {}; j.quadros.forEach(q => idx[q.name] = q); return loadImg(EXTRAS + j.imagem).then(i => { J.ono = j; J.onoIdx = idx; IMG.ono = i; }); }),
   Promise.all(CHAR_IDS.map(id => loadFaces(id).then(f => { FACES[id] = f; }))),
   loadJSON(MARK + 'marcador_chao.json').then(j => { J.mark = j; J.markIdx = {}; j.itens.forEach(it => J.markIdx[it.name] = it); return loadImg(MARK + j.imagem); }).then(i => { IMG.mark = i; }),
@@ -2440,7 +2511,7 @@ window.addEventListener('pagehide', () => { if (NET) send({ t: 'bye' }); });
 setInterval(() => { if (G.phase === 'menu' && A.unlocked && now() > gullAt) { play('gull/squawk'); gullAt = now() + 25000 + Math.random() * 15000; } }, 1000);
 let gullAt = now() + 25000 + Math.random() * 15000;
 requestAnimationFrame(frame);
-window.__camarao = { ARENA, get COMFORT() { return COMFORT; }, CHAR_SCALE, FACES, RADIO, ONOMATOPEIA, onoAnim, get FX() { return fx; }, strikeStart, strikeFrame,  VERSION, BUILD, DEV_TOOLS, LANG, G, get S() { return S; }, F, get LOG() { return LOG; }, get NET() { return NET; }, A, L, pref, SHEETS, get SKIN() { return SKIN; }, get MY_CHAR() { return MY_CHAR; }, setMyChar, assignSkins, screenX, artReady, audioReady, myPick, toggleSound,
+window.__camarao = { TITLE_ANIM, LOGO_ANIM_J, logoDim, loadingScreen, paintLoading: () => paint($("#loading")), ARENA, get COMFORT() { return COMFORT; }, CHAR_SCALE, FACES, RADIO, ONOMATOPEIA, onoAnim, get FX() { return fx; }, strikeStart, strikeFrame,  VERSION, BUILD, DEV_TOOLS, LANG, G, get S() { return S; }, F, get LOG() { return LOG; }, get NET() { return NET; }, A, L, pref, SHEETS, get SKIN() { return SKIN; }, get MY_CHAR() { return MY_CHAR; }, setMyChar, assignSkins, screenX, artReady, audioReady, myPick, toggleSound,
   NAV, ACT, TUT, ROOM, JOIN, FICHA, get PROF() { return PROF; }, get HIST() { return HIST; }, get STATS() { return STATS; }, nameError, genName, genAll, nameBlockReason, nameFormatAbuse, shownRivalName, reportName, nameLocked, get NAMECFG() { return NAMECFG; }, handleBack, t, Store }; // gancho para testes
 </script>
 </body>

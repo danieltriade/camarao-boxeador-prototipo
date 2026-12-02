@@ -1,0 +1,471 @@
+{
+ "versao": "final",
+ "data": "02/12/2026",
+ "onde": "so na tela 02 (titulo)",
+ "linguas": {
+  "pt": {
+   "folha": "animacao/logo_bate-casca_titulo_folha_1x.png",
+   "quadro_w": 122,
+   "quadro_h": 110,
+   "n_quadros": 20,
+   "ancora_do_logo_parado_no_quadro": {
+    "x": 0,
+    "y": 28,
+    "uso": "posicione o quadro em (x_logo - x, y_logo - y), onde (x_logo, y_logo) e o canto do logo parado na tela"
+   },
+   "quadros": [
+    {
+     "i": 0,
+     "fase": "entrada",
+     "x": 0,
+     "y": 0,
+     "w": 122,
+     "h": 110,
+     "ms": 50
+    },
+    {
+     "i": 1,
+     "fase": "entrada",
+     "x": 122,
+     "y": 0,
+     "w": 122,
+     "h": 110,
+     "ms": 50
+    },
+    {
+     "i": 2,
+     "fase": "entrada",
+     "x": 244,
+     "y": 0,
+     "w": 122,
+     "h": 110,
+     "ms": 50
+    },
+    {
+     "i": 3,
+     "fase": "entrada",
+     "x": 366,
+     "y": 0,
+     "w": 122,
+     "h": 110,
+     "ms": 50
+    },
+    {
+     "i": 4,
+     "fase": "entrada",
+     "x": 488,
+     "y": 0,
+     "w": 122,
+     "h": 110,
+     "ms": 60
+    },
+    {
+     "i": 5,
+     "fase": "entrada",
+     "x": 610,
+     "y": 0,
+     "w": 122,
+     "h": 110,
+     "ms": 80
+    },
+    {
+     "i": 6,
+     "fase": "brilho",
+     "x": 732,
+     "y": 0,
+     "w": 122,
+     "h": 110,
+     "ms": 50
+    },
+    {
+     "i": 7,
+     "fase": "brilho",
+     "x": 854,
+     "y": 0,
+     "w": 122,
+     "h": 110,
+     "ms": 50
+    },
+    {
+     "i": 8,
+     "fase": "brilho",
+     "x": 976,
+     "y": 0,
+     "w": 122,
+     "h": 110,
+     "ms": 50
+    },
+    {
+     "i": 9,
+     "fase": "brilho",
+     "x": 1098,
+     "y": 0,
+     "w": 122,
+     "h": 110,
+     "ms": 50
+    },
+    {
+     "i": 10,
+     "fase": "brilho",
+     "x": 1220,
+     "y": 0,
+     "w": 122,
+     "h": 110,
+     "ms": 50
+    },
+    {
+     "i": 11,
+     "fase": "brilho",
+     "x": 1342,
+     "y": 0,
+     "w": 122,
+     "h": 110,
+     "ms": 50
+    },
+    {
+     "i": 12,
+     "fase": "brilho",
+     "x": 1464,
+     "y": 0,
+     "w": 122,
+     "h": 110,
+     "ms": 50
+    },
+    {
+     "i": 13,
+     "fase": "brilho",
+     "x": 1586,
+     "y": 0,
+     "w": 122,
+     "h": 110,
+     "ms": 50
+    },
+    {
+     "i": 14,
+     "fase": "brilho",
+     "x": 1708,
+     "y": 0,
+     "w": 122,
+     "h": 110,
+     "ms": 50
+    },
+    {
+     "i": 15,
+     "fase": "brilho",
+     "x": 1830,
+     "y": 0,
+     "w": 122,
+     "h": 110,
+     "ms": 50
+    },
+    {
+     "i": 16,
+     "fase": "brilho",
+     "x": 1952,
+     "y": 0,
+     "w": 122,
+     "h": 110,
+     "ms": 50
+    },
+    {
+     "i": 17,
+     "fase": "brilho",
+     "x": 2074,
+     "y": 0,
+     "w": 122,
+     "h": 110,
+     "ms": 50
+    },
+    {
+     "i": 18,
+     "fase": "brilho",
+     "x": 2196,
+     "y": 0,
+     "w": 122,
+     "h": 110,
+     "ms": 50
+    },
+    {
+     "i": 19,
+     "fase": "brilho",
+     "x": 2318,
+     "y": 0,
+     "w": 122,
+     "h": 110,
+     "ms": 50
+    }
+   ],
+   "entrada": {
+    "quadros": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "total_ms": 340,
+    "toca": "uma vez, quando a tela de titulo abre"
+   },
+   "brilho": {
+    "quadros": [
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19
+    ],
+    "total_ms": 700,
+    "periodo_ms": 4000,
+    "primeiro_apos_entrada_ms": 1000,
+    "toca": "a cada 4000 ms (inicio a inicio); entre um brilho e outro fica o logo parado"
+   },
+   "parado": {
+    "arquivo": "logo/logo_bate-casca_pilha_1x.png",
+    "equivale_ao_quadro": 5
+   }
+  },
+  "en": {
+   "folha": "animacao/logo_shell-spat_titulo_folha_1x.png",
+   "quadro_w": 121,
+   "quadro_h": 109,
+   "n_quadros": 20,
+   "ancora_do_logo_parado_no_quadro": {
+    "x": 0,
+    "y": 28,
+    "uso": "posicione o quadro em (x_logo - x, y_logo - y), onde (x_logo, y_logo) e o canto do logo parado na tela"
+   },
+   "quadros": [
+    {
+     "i": 0,
+     "fase": "entrada",
+     "x": 0,
+     "y": 0,
+     "w": 121,
+     "h": 109,
+     "ms": 50
+    },
+    {
+     "i": 1,
+     "fase": "entrada",
+     "x": 121,
+     "y": 0,
+     "w": 121,
+     "h": 109,
+     "ms": 50
+    },
+    {
+     "i": 2,
+     "fase": "entrada",
+     "x": 242,
+     "y": 0,
+     "w": 121,
+     "h": 109,
+     "ms": 50
+    },
+    {
+     "i": 3,
+     "fase": "entrada",
+     "x": 363,
+     "y": 0,
+     "w": 121,
+     "h": 109,
+     "ms": 50
+    },
+    {
+     "i": 4,
+     "fase": "entrada",
+     "x": 484,
+     "y": 0,
+     "w": 121,
+     "h": 109,
+     "ms": 60
+    },
+    {
+     "i": 5,
+     "fase": "entrada",
+     "x": 605,
+     "y": 0,
+     "w": 121,
+     "h": 109,
+     "ms": 80
+    },
+    {
+     "i": 6,
+     "fase": "brilho",
+     "x": 726,
+     "y": 0,
+     "w": 121,
+     "h": 109,
+     "ms": 50
+    },
+    {
+     "i": 7,
+     "fase": "brilho",
+     "x": 847,
+     "y": 0,
+     "w": 121,
+     "h": 109,
+     "ms": 50
+    },
+    {
+     "i": 8,
+     "fase": "brilho",
+     "x": 968,
+     "y": 0,
+     "w": 121,
+     "h": 109,
+     "ms": 50
+    },
+    {
+     "i": 9,
+     "fase": "brilho",
+     "x": 1089,
+     "y": 0,
+     "w": 121,
+     "h": 109,
+     "ms": 50
+    },
+    {
+     "i": 10,
+     "fase": "brilho",
+     "x": 1210,
+     "y": 0,
+     "w": 121,
+     "h": 109,
+     "ms": 50
+    },
+    {
+     "i": 11,
+     "fase": "brilho",
+     "x": 1331,
+     "y": 0,
+     "w": 121,
+     "h": 109,
+     "ms": 50
+    },
+    {
+     "i": 12,
+     "fase": "brilho",
+     "x": 1452,
+     "y": 0,
+     "w": 121,
+     "h": 109,
+     "ms": 50
+    },
+    {
+     "i": 13,
+     "fase": "brilho",
+     "x": 1573,
+     "y": 0,
+     "w": 121,
+     "h": 109,
+     "ms": 50
+    },
+    {
+     "i": 14,
+     "fase": "brilho",
+     "x": 1694,
+     "y": 0,
+     "w": 121,
+     "h": 109,
+     "ms": 50
+    },
+    {
+     "i": 15,
+     "fase": "brilho",
+     "x": 1815,
+     "y": 0,
+     "w": 121,
+     "h": 109,
+     "ms": 50
+    },
+    {
+     "i": 16,
+     "fase": "brilho",
+     "x": 1936,
+     "y": 0,
+     "w": 121,
+     "h": 109,
+     "ms": 50
+    },
+    {
+     "i": 17,
+     "fase": "brilho",
+     "x": 2057,
+     "y": 0,
+     "w": 121,
+     "h": 109,
+     "ms": 50
+    },
+    {
+     "i": 18,
+     "fase": "brilho",
+     "x": 2178,
+     "y": 0,
+     "w": 121,
+     "h": 109,
+     "ms": 50
+    },
+    {
+     "i": 19,
+     "fase": "brilho",
+     "x": 2299,
+     "y": 0,
+     "w": 121,
+     "h": 109,
+     "ms": 50
+    }
+   ],
+   "entrada": {
+    "quadros": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "total_ms": 340,
+    "toca": "uma vez, quando a tela de titulo abre"
+   },
+   "brilho": {
+    "quadros": [
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19
+    ],
+    "total_ms": 700,
+    "periodo_ms": 4000,
+    "primeiro_apos_entrada_ms": 1000,
+    "toca": "a cada 4000 ms (inicio a inicio); entre um brilho e outro fica o logo parado"
+   },
+   "parado": {
+    "arquivo": "logo/logo_shell-spat_pilha_1x.png",
+    "equivale_ao_quadro": 5
+   }
+  }
+ },
+ "reduzir_movimento": "Com 'Reduzir movimento' (opcao do jogo) ou prefers-reduced-motion ligado: nenhuma entrada e nenhum brilho; a tela abre ja com o logo parado (logo/logo_<nome>_pilha_*.png), sem timers.",
+ "outras_telas": "Carregando (01), Hub (07), Creditos e card: logo sempre parado."
+}
